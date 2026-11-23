@@ -6,12 +6,165 @@ the rest of the details: each platform, Wine, the command line and the lifted
 C.
 
 - [The setup scripts](#the-setup-scripts)
+- [Docker native packages](#docker-native-packages)
 - [Step by step (Windows)](#step-by-step-windows)
 - [Linux, native](#linux-native)
 - [macOS, native](#macos-native)
 - [macOS and Linux, under Wine](#macos-and-linux-under-wine)
 - [The command line](#the-command-line)
 - [Reading the lifted C](#reading-the-lifted-c)
+
+## Docker native packages
+
+Docker builds both games for macOS ARM64 and Windows x86.
+You do not need host compilers, Python, Xcode, Homebrew, Visual Studio, or Wine.
+The build downloads its tools and SDKs once. See [NOTICE.md](../NOTICE.md) for their terms.
+
+### Build requirements
+
+Use Docker with Compose and a complete supported game installation.
+The supported game versions are Red Alert 2 1.006 and Yuri's Revenge 1.001.
+The Docker engine must run Linux. Linux ARM64 builds passed the build tests.
+Linux x86-64 is also a builder target, but its build tests remain unperformed.
+This describes the machine that runs Docker, not the game platform.
+Docker Desktop also needs separate testing.
+
+Allow disk space for the installation, Docker images, the build cache, and output.
+A measured v0.1.4 build on Linux ARM64 used four compiler jobs:
+
+| Measurement | Result |
+| --- | --- |
+| Game build steps | About 60 minutes |
+| Fresh build cache | About 5.3 GiB |
+| One detailed output | About 1.6 GiB |
+| Repeated build with matching cache | 26.9 seconds |
+| Optional Docker image export | About 754 MiB extra |
+| Optional Windows debug symbols | About 382 MiB extra |
+
+Downloads and image setup take additional time and space.
+These measurements are examples, not minimum requirements or promised build times.
+Detailed builds keep their own evidence, so repeated outputs use more space.
+
+### Prepare the input
+
+Create these folders as your normal user:
+
+```text
+building/
+  game-input/
+  logs/
+  dist/
+```
+
+Copy the complete installation into `building/game-input/`.
+Keep both EXEs, original DLLs, MIX files, movies, music, language files, and subfolders.
+Do not copy only the EXEs.
+Windows builds also need the original `BINKW32.DLL` and `Blowfish.dll`.
+Keep `wsock32.dll` if your installation includes it. Windows IPX networking needs that DLL.
+EXE timestamp tests detect some unsupported versions. They do not prove that the files are original.
+
+### Build packages
+
+From the source directory, run:
+
+```sh
+docker compose -f compose.packages.yaml run --build --rm packages --packages-only
+```
+
+The result contains only four ZIPs:
+
+```text
+building/dist/YYYYMMDD_HHMM_build-<id>/
+  red-alert-2-macos-arm64.app.zip
+  red-alert-2-windows-x86.zip
+  yuris-revenge-macos-arm64.app.zip
+  yuris-revenge-windows-x86.zip
+```
+
+New folder names and build timestamps use UTC.
+The unique ID prevents builds in the same minute from replacing each other.
+Use `--target windows` or `--target macos` to build two ZIPs for one platform.
+Use `--jobs N` to set the number of compiler jobs. The default is two.
+The [README examples](../README.md#docker) show these choices.
+
+With `--packages-only`, the build uses temporary logs under `building/logs/`.
+After success, it removes those logs and temporary build records.
+If a build fails, it keeps the logs there and publishes no partial ZIP set.
+The Docker work cache remains available for another build.
+
+Without `--packages-only`, each result also contains `build.json`, logs, and source evidence.
+Use this detailed mode for development or fault reports.
+Failed detailed builds retain any successful subset of packages.
+Tests that inspect the files run before either mode publishes a package.
+The build never runs the game.
+
+### Play
+
+Extract your chosen ZIP into any writable folder.
+Keep the package folder together.
+Copy the complete installation into its adjacent `game/` folder.
+Open the app on Mac or `Play.cmd` on Windows.
+Playing needs no Docker or developer tools.
+Each package's `README.txt` explains game data, configuration, mods, and logs.
+
+The Mac output targets Apple Silicon and macOS 11.0 or later.
+Its files have local signatures. The app is not notarized.
+If macOS reports App Translocation, move the whole package with Finder and open it again.
+A move is not otherwise required.
+The Windows output is a 32-bit executable that targets Windows 10 and 11.
+Actual gameplay and OS compatibility still need native machine tests.
+See [testing.md](testing.md#native-package-qualification) for the remaining tests.
+
+### Retry and cached builds
+
+Tool setup uses the network. The game build has no network access.
+Docker mounts the installation read-only.
+The build uses the output folder's owner and keeps its cache in a private Docker volume.
+If a permission test fails, correct Docker sharing or folder permissions.
+
+Retry the same command to reuse matching completed work.
+A second build cannot change the same work volume while another build uses it.
+For a separate cache, choose another Compose project name:
+
+```sh
+docker compose -p ra2-fresh -f compose.packages.yaml run --build --rm packages --packages-only
+```
+
+Keep that project name for retries. Do not use a global Docker prune to reset this cache.
+Detailed build verification and developer tests are in [testing.md](testing.md#docker-packaging-checks).
+
+If you have an exported builder image, load it with `docker load -i <image-archive.tar.gz>`.
+From its matching source directory, use the exported tags:
+
+```sh
+docker compose -p redalert2-recomp-build -f compose.packages.yaml run --rm packages --packages-only
+```
+
+The image must match the source, tools, and platform.
+Earlier image exports use the old folder layout and do not include the new command options.
+Use their matching source archive, or rebuild the image for this source.
+
+### Project folders
+
+| Folder | Purpose |
+| --- | --- |
+| `building/` | Local game input, finished packages, and build logs. Git and Docker source copies exclude it. |
+| `cmake/` | Compiler configuration for each platform. |
+| `docker/` | Builder image setup and pinned dependency versions. |
+| `docs/` | Build, runtime, and developer guides. |
+| `launcher/` | The setup launcher for the native build workflow. |
+| `mods/` | Mod instructions and user-added mods. |
+| `src/` | Game host code for the supported platforms. |
+| `tests/` | Build tests and test fixtures. |
+| `tools/` | Build, packaging, analysis, and gameplay test tools. |
+| `.dev/` | Local development tools and caches. Git excludes this folder. |
+| `.github/` | GitHub automation. |
+
+The build cache lives in a project-specific Docker volume.
+It holds generated code, compiler output, and reusable packages.
+It is separate from `building/logs/` and stays after a successful build.
+The package build does not use root `artifacts/` or `recordings/` folders.
+Gameplay recording tools keep their existing paths.
 
 ## The setup scripts
 

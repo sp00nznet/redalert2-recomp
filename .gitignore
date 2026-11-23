@@ -1,3 +1,7 @@
+# Local build inputs, tools and evidence
+/building/
+/.dev/
+
 # Build output
 build/
 build-game/
@@ -64,6 +68,8 @@ analysis/
 *.log
 
 # OS
+.DS_Store
+._*
 Thumbs.db
 Desktop.ini
 

@@ -1,0 +1,8 @@
+cmake_minimum_required(VERSION 3.20)
+set(CMAKE_MSVC_RUNTIME_LIBRARY MultiThreaded)
+project(windows_probe C)
+add_executable(probe probe.c)
+if(CMAKE_C_COMPILER_ID MATCHES "Clang")
+  target_sources(probe PRIVATE ../../../../src/runtime/clang_x86_intrinsics.c)
+endif()
+target_link_libraries(probe PRIVATE user32)

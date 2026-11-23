@@ -32,6 +32,7 @@
 #include "pe_loader.h"
 #include "host.h"
 #include "recomp_target.h"
+#include "record_pipe.h"
 
 extern const uint32_t ra2_entry_va;   /* recomp_dispatch.c */
 
@@ -227,12 +228,13 @@ static uint32_t checksum(const uint8_t *px, int w, int h, int pitch, int bpp) {
 static const char *g_record;
 static long g_record_frames, g_recorded;
 static FILE *g_ffmpeg;
+static pid_t g_ffmpeg_pid;
 static pthread_mutex_t g_rec_lock = PTHREAD_MUTEX_INITIALIZER;
 
 static void record_close(void) {
     pthread_mutex_lock(&g_rec_lock);
     if (g_ffmpeg) {
-        pclose(g_ffmpeg);
+        record_pipe_close(g_ffmpeg, g_ffmpeg_pid);
         g_ffmpeg = NULL;
         fprintf(stderr, "[record] %ld frames -> %s\n", g_recorded, g_record);
     }
@@ -267,12 +269,14 @@ static void *recorder(void *unused) {
         pthread_mutex_lock(&g_rec_lock);
         if (!g_ffmpeg && g_recorded) { pthread_mutex_unlock(&g_rec_lock); return NULL; }   /* closed */
         if (!g_ffmpeg) {
-            char cmd[PATH_MAX + 256];
+            char dimensions[32];
             int k = (w + 1279) / 1280;
             rec_w = (w / k) & ~1, rec_h = (h / k) & ~1;
-            snprintf(cmd, sizeof cmd, "ffmpeg -y -loglevel error -f rawvideo -pix_fmt bgr0 -s %dx%d -r 30 -i - "
-                     "-c:v libx264 -pix_fmt yuv420p '%s'", rec_w, rec_h, g_record);
-            g_ffmpeg = popen(cmd, "w");
+            snprintf(dimensions, sizeof dimensions, "%dx%d", rec_w, rec_h);
+            char *args[] = {"ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo",
+                            "-pix_fmt", "bgr0", "-s", dimensions, "-r", "30", "-i", "-",
+                            "-c:v", "libx264", "-pix_fmt", "yuv420p", (char *)g_record, NULL};
+            g_ffmpeg = record_pipe_open(args, &g_ffmpeg_pid);
             fprintf(stderr, "[record] %dx%d -> %s\n", rec_w, rec_h, g_record);
             if (!g_ffmpeg) { pthread_mutex_unlock(&g_rec_lock); return NULL; }
         }
@@ -291,7 +295,7 @@ static void *recorder(void *unused) {
         }
         if (ferror(g_ffmpeg)) {                          /* no ffmpeg, or it stopped: the run goes on unrecorded */
             fprintf(stderr, "[record] ffmpeg is not taking frames: not recording\n");
-            pclose(g_ffmpeg);
+            record_pipe_close(g_ffmpeg, g_ffmpeg_pid);
             g_ffmpeg = NULL;
             pthread_mutex_unlock(&g_rec_lock);
             return NULL;

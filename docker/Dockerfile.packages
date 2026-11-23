@@ -1,0 +1,100 @@
+# All tool-bearing inputs are pinned in docker/dependencies.lock.json.
+FROM crazymax/osxcross@sha256:832e027d26eefd7189b9f742d363f629716bc5592e5b1427b11953f903422a64 AS osxcross-payload
+
+FROM ubuntu@sha256:fe81560990fae86dc4743202b2cb4d3df98d0bcf949173cecef15ce1127ef852 AS shared
+ARG TARGETARCH
+ENV DEBIAN_FRONTEND=noninteractive
+COPY docker/dependencies.lock.json docker/provision.py /opt/project/docker/
+# Bootstrap snapshot TLS using a hash-bound package; the base contains no CA bundle.
+ADD --checksum=sha256:f9fbacd417b515450b831032cc39d18059e9874e67525679a43c16071dabf9a0 https://snapshot.ubuntu.com/ubuntu/20261109T000000Z/pool/main/c/ca-certificates/ca-certificates_20260816ubuntu0.24.04.2_all.deb /tmp/ca-certificates.deb
+RUN dpkg-deb --extract /tmp/ca-certificates.deb / \
+    && mkdir -p /etc/ssl/certs \
+    && cat /usr/share/ca-certificates/mozilla/*.crt > /etc/ssl/certs/ca-certificates.crt \
+    && rm -f /tmp/ca-certificates.deb /etc/apt/sources.list /etc/apt/sources.list.d/* \
+    && printf '%s\n' \
+       'deb [check-valid-until=no] https://snapshot.ubuntu.com/ubuntu/20261109T000000Z noble main universe' \
+       'deb [check-valid-until=no] https://snapshot.ubuntu.com/ubuntu/20261109T000000Z noble-updates main universe' \
+       'deb [check-valid-until=no] https://snapshot.ubuntu.com/ubuntu/20261109T000000Z noble-security main universe' \
+       > /etc/apt/sources.list \
+    && apt-get -o APT::Update::Error-Mode=any update \
+    && apt-get install --no-install-recommends -y python3 ca-certificates \
+    && python3 /opt/project/docker/provision.py shared --arch "$TARGETARCH" \
+    && rm -rf /var/lib/apt/lists/*
+ENV PATH="/opt/python/bin:/usr/lib/llvm-18/bin:/usr/local/bin:/usr/bin:/bin" \
+    PCRECOMP=/opt/pcrecomp \
+    XWIN_DIR=/opt/xwin
+RUN ln -s /usr/lib/llvm-18/bin/clang /usr/local/bin/clang-cl
+
+FROM shared AS macos-sdk
+COPY --from=osxcross-payload /osxcross /osxcross
+ENV PATH="/opt/cross/bin:/osxcross/bin:/opt/python/bin:/usr/lib/llvm-18/bin:/usr/local/bin:/usr/bin:/bin" \
+    LD_LIBRARY_PATH=/osxcross/lib \
+    MACOSX_DEPLOYMENT_TARGET=11.0
+RUN python3 /opt/project/docker/provision.py macos
+
+FROM macos-sdk AS macos-toolchain
+COPY docker/build-availability.py /opt/project/docker/
+RUN python3 /opt/project/docker/build-availability.py
+
+FROM macos-toolchain AS windows-toolchain
+COPY docker/provision_windows.py /opt/project/docker/
+RUN python3 /opt/project/docker/provision_windows.py
+
+FROM windows-toolchain AS toolchain-check
+COPY . /opt/project/
+WORKDIR /opt/project
+ENTRYPOINT ["python3", "tests/packaging/integration/probe_toolchains.py"]
+
+FROM macos-toolchain AS macos-deps-base
+COPY docker/build-macos-deps.sh /opt/project/docker/
+COPY cmake/macos-cross.cmake /opt/project/cmake/
+
+FROM macos-deps-base AS macos-sdl3
+RUN bash /opt/project/docker/build-macos-deps.sh SDL3
+
+FROM macos-sdl3 AS macos-sdl2-compat
+RUN bash /opt/project/docker/build-macos-deps.sh sdl2-compat
+
+FROM macos-sdl2-compat AS macos-freetype
+RUN bash /opt/project/docker/build-macos-deps.sh freetype
+
+FROM macos-freetype AS macos-sdl2-ttf
+RUN bash /opt/project/docker/build-macos-deps.sh SDL2_ttf
+
+FROM macos-sdl2-ttf AS macos-ffmpeg
+RUN bash /opt/project/docker/build-macos-deps.sh ffmpeg
+
+FROM macos-ffmpeg AS macos-deps
+COPY docker/sdk-pkgconfig.py /opt/project/docker/
+RUN python3 /opt/project/docker/sdk-pkgconfig.py
+COPY tests/packaging/integration/probe_dependencies.py tests/packaging/integration/dependencies.c /opt/project/tests/packaging/integration/
+RUN python3 /opt/project/tests/packaging/integration/probe_dependencies.py --output /opt/ra2-macos/share/validation
+
+FROM macos-deps AS macos-deps-check
+COPY . /opt/project/
+WORKDIR /opt/project
+ENV PKG_CONFIG_LIBDIR=/opt/ra2-macos/lib/pkgconfig PKG_CONFIG_PATH=""
+ENTRYPOINT ["python3", "tests/packaging/integration/probe_dependencies.py"]
+
+FROM macos-deps AS compilation-tools
+COPY --from=windows-toolchain /opt/xwin /opt/xwin
+
+FROM compilation-tools AS compile-check
+COPY . /opt/project/
+WORKDIR /opt/project
+ENV PKG_CONFIG_LIBDIR=/opt/ra2-macos/lib/pkgconfig PKG_CONFIG_PATH=""
+ENTRYPOINT ["python3", "tests/packaging/integration/compile_games.py"]
+
+FROM compilation-tools AS packages
+COPY . /opt/project/
+WORKDIR /opt/project
+ENV PKG_CONFIG_LIBDIR=/opt/ra2-macos/lib/pkgconfig PKG_CONFIG_PATH="" PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 PYTHONPATH=/opt/project
+RUN python3 -m tools.packaging.image_manifest
+ENTRYPOINT ["python3", "docker/entrypoint.py"]
+
+FROM packages AS checks
+ENTRYPOINT ["python3"]
+CMD ["-m", "unittest", "discover", "-s", "tests/packaging", "-p", "test_*.py", "-v"]
+
+FROM scratch AS context-check
+COPY . /context/
