@@ -646,6 +646,66 @@ def battle_info_patches(target, code, cs):
     }
 
 
+# Battle menus (pause, load, save, options) on a screen larger than 1024x768.
+# The game lays out their controls as an 800x600 box centred on the screen,
+# but draws their background art (BKGDLG.SHP, 856x736: what a 1024x768
+# screen leaves beside the sidebar) at the top left: the rectangle the menu
+# layout stores (Yuri's Revenge 0x0072FC60 into 0x00B0FC30, Red Alert 2
+# 0x006F4C90 into 0x00AC11D4) is {0, 0, w, h}, read each time the menu is
+# drawn. At 1024x768 the two agree; on a larger screen the list and labels
+# drift off the art. The art goes where a 1024x768 screen centred on this one
+# would put it. The patch goes after the store; the screen's width is in edi
+# and its height at [esp+0x10], as the layout keeps them.
+#
+# And the strip along the bottom of those menus is LSPACER.SHP drawn once at
+# its own width (856) from the left edge, then the end cap: past 1024 wide
+# there is a gap of black between them. With no buttons on it (the menus'
+# strip, not the battle's), more copies go right to left up to the cap, then
+# the first again over their left ends (the shape's left end is a cap of its
+# own; its right end runs plain). The patch goes after the call that draws
+# the first, where Yuri's Revenge's call takes 14 arguments and Red Alert
+# 2's 13; the point it is drawn at is [esp+0x10], the flag for "no buttons"
+# [esp+0x3C] (zero).
+BATTLE_MENU = {
+    'gamemd': dict(store=0x0072FCB5, draw=0x0072F8B0, lspacer=0x00B0FA3C, lspacer_rect=0x00B0FC5C,
+                   cap_rect=0x00B0FC64, convert=0x00B0FBE8, call='BSurface__constructor_004AED70', args=14),
+    'game': dict(store=0x006F4CE8, draw=0x006F49AA, lspacer=0x00AC1048, lspacer_rect=0x00AC1200,
+                 cap_rect=0x00AC1208, convert=0x00AC11A4, call='BSurface__constructor_0049EEA0', args=13),
+}
+
+
+def battle_menu_patches(target):
+    t = BATTLE_MENU[target]
+    # the arguments as the game pushes them: zeros, 1000 (0x3E8), zeros, 0x400,
+    # the clip rectangle, the point, 0, the shape (the 14-argument call has one
+    # more zero in front)
+    pushes = 'PUSH32(esp, 0); ' * (t['args'] - 9) + 'PUSH32(esp, 0x3E8u); PUSH32(esp, 0); PUSH32(esp, 0); PUSH32(esp, 0); '
+    clip, point = (0x3C, 0x38) if t['args'] == 14 else (0x38, 0x34)
+    return {
+        t['store']: (
+            'if (eax) { int32_t _w = (int32_t)edi, _h = (int32_t)MEM32(esp + 0x10); '
+            'MEM32(eax) = (uint32_t)(_w > 1024 ? (_w - 1024) / 2 : 0); MEM32(eax + 4) = (uint32_t)(_h > 768 ? (_h - 768) / 2 : 0); } '
+            '/* remaster: the battle menus\' art centred with their controls (run_lift.py BATTLE_MENU) */'),
+        t['draw']: (
+            'RECOMP_FLAGS_IN(); '
+            'if (!MEM8(esp + 0x3C) && MEM32(0x%(lr)08Xu) && MEM32(0x%(cr)08Xu) && MEM32(0x%(ls)08Xu)) { '
+            'uint32_t _sa = eax, _sc = ecx, _sd = edx; '
+            'int _w = (int16_t)MEM16(MEM32(0x%(ls)08Xu) + 2), _x0 = (int)MEM32(MEM32(0x%(lr)08Xu)), _end = (int)MEM32(MEM32(0x%(cr)08Xu)); '
+            'int _xs[24], _n = 0; '
+            'if (_w > 64) for (int _x = _end - _w; _x > _x0 && _n < 23; _x -= _w - 32) _xs[_n++] = _x; '
+            'if (_n) _xs[_n++] = _x0; '
+            'for (int _i = 0; _i < _n; _i++) { MEM32(esp + 0x10) = (uint32_t)_xs[_i]; '
+            '%(pushes)s'
+            'eax = esp + 0x%(clip)Xu; PUSH32(esp, 0x400u); ecx = esp + 0x%(point)Xu; '
+            'PUSH32(esp, eax); PUSH32(esp, ecx); PUSH32(esp, 0); PUSH32(esp, MEM32(0x%(ls)08Xu)); '
+            'edx = MEM32(0x%(cv)08Xu); ecx = esi; RECOMP_CALL(%(call)s); RECOMP_FLAGS_IN(); } '
+            'eax = _sa, ecx = _sc, edx = _sd; } '
+            '/* remaster: the battle menus\' bottom strip to its end cap (run_lift.py BATTLE_MENU) */'
+        ) % dict(lr=t['lspacer_rect'], cr=t['cap_rect'], ls=t['lspacer'], cv=t['convert'], pushes=pushes,
+                 clip=clip, point=point, call=t['call']),
+    }
+
+
 def apply_patches(body, patches):
     """Add each patch's C after the line that lifts its instruction."""
     for va, c in patches.items():
@@ -684,6 +744,7 @@ def targets():
                                                  **grid_keys_patches('gamemd'), **clip_line_patches('gamemd'), **launcher_patches('gamemd'), **bsurface_fast_patches('gamemd'),
                                                  **view_clamp_patches('gamemd'),
                                                  **ui_scale_patches('gamemd'),
+                                                 **battle_menu_patches('gamemd'),
                                                  **battle_info_patches('gamemd', code, cs)}),
         'game': dict(exe=os.path.join(_HERE, 'game', 'game.exe'),
                      catalog=os.path.join(_HERE, 'work', 'game', 'functions.json'),
@@ -702,6 +763,7 @@ def targets():
                                                **grid_keys_patches('game'), **clip_line_patches('game'), **launcher_patches('game'), **bsurface_fast_patches('game'),
                                                **view_clamp_patches('game'),
                                                **ui_scale_patches('game'),
+                                               **battle_menu_patches('game'),
                                                **battle_info_patches('game', code, cs)}),
     }
 

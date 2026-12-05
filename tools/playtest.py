@@ -244,6 +244,10 @@ def S():
 #   expect 'env':     environment variables for the host, {name: value}
 #   expect 'log':     {text: n}, lines the game or host prints at least n times
 #   expect 'nolog':   [text], lines it must never print
+#   expect 'battle_menu': the recording's last picture is a battle menu
+#                     (pause, load, save) on a screen larger than 1024x768: its
+#                     art where a 1024x768 screen centred on this one puts it,
+#                     and the strip along the bottom unbroken up to its cap
 #   expect 'audio':   the recording has sound, and not silence (ffmpeg's
 #                     volumedetect: max_volume at least -60 dB)
 CASES = {}
@@ -318,6 +322,19 @@ case('movies-sneakpeeks', S().press(MAIN, 'MoviesAndCredits', MOVIES).press(MOVI
 INGAME = 'Capture_Mouse'
 case('skirmish-start', SP().press(SINGLE, 'Skirmish', SKIRMISH).press(SKIRMISH, 'StartGame')
      .waitlog(INGAME).move(236, 240, after=2).key('0x48', after=10), 180, ingame=True)
+# The pause menu (Esc) on a screen larger than 1024x768 (run_lift.py's
+# BATTLE_MENU): the game draws the menu's art at the top left and its bottom
+# strip once from the left edge, so at 1680x1050 the list hung off the art
+# and the strip stopped short of its cap. 1024x768 is the size the art was
+# made for, and 800x600 smaller, both unchanged; 1280x720 and 1366x768 are
+# wider but no taller, centred across only.
+PAUSE = 0xB5
+for w, h in [(800, 600), (1024, 768), (1280, 720), (1366, 768), (1440, 900), (1600, 1200), (1680, 1050),
+             (1720, 720), (1920, 1080), (2560, 1080), (2560, 1600), (3440, 1440), (3840, 2160)]:
+    s = SP().press(SINGLE, 'Skirmish', SKIRMISH).press(SKIRMISH, 'StartGame').waitlog(INGAME)
+    case('pause-%dx%d' % (w, h), s.move(w // 2 - 80, h // 2, after=2).key('0x1B', after=8), 150,
+         ingame=True, dialogs=s.expect + [PAUSE], size=(w, h), battle_menu=True,
+         ini={'Video': {'ScreenWidth': w, 'ScreenHeight': h}})
 # A third player picked with the mouse, through the skirmish screen's own
 # drop-down list (the third row's arrow, then its "Easy Enemy"): the list has
 # to open with room for its items, and close. The native host only (--uclick),
@@ -627,6 +644,27 @@ def farm(d, ini=None):
     return d
 
 
+def battle_menu(bmp):
+    """Where a battle menu is drawn in one picture at the game's own size (a
+    --shots or --dump-frames BMP; the recording keeps the size the game
+    started at): (w, h, the art's left and top edges, the share of the bottom
+    strip's widest row that is drawn between the left edge and the cap), or
+    None. The art is the first lit pixels left of the sidebar (168 wide, and
+    its frame) and above the strip; the cap and the sidebar take the last 240
+    columns."""
+    w, h = struct.unpack('<ii', open(bmp, 'rb').read(26)[18:26])
+    h = abs(h)
+    raw = subprocess.run(['ffmpeg', '-v', 'error', '-i', bmp, '-f', 'rawvideo', '-pix_fmt', 'gray', '-'],
+                         capture_output=True).stdout
+    if len(raw) != w * h:
+        return None
+    lit = lambda x, y: raw[y * w + x] > 24
+    left = next((x for x in range(w - 240) if any(lit(x, y) for y in range(0, h - 60, 2))), None)
+    top = next((y for y in range(h - 60) if any(lit(x, y) for x in range(0, w - 240, 2))), None)
+    strip = max(sum(lit(x, y) for x in range(w - 240)) for y in range(h - 40, h)) / (w - 240)
+    return w, h, left, top, strip
+
+
 def timer_copies(bmp):
     """How many times the superweapon timer is drawn in one --shots picture:
     the bands of rows, in a strip left of the sidebar, holding the timer's
@@ -673,6 +711,11 @@ def run(name, args, seconds, expect, every, original=False):
             if f.startswith('shot_'):
                 os.remove(os.path.join(d, f))
         cmd += ['--shots', host_path(d)]
+    if expect.get('battle_menu'):                   # pictures at the game's own size, every 3 s
+        for f in os.listdir(d):
+            if f.endswith('.bmp'):
+                os.remove(os.path.join(d, f))
+        cmd += ['--dump-frames' if NATIVE else '--shots', host_path(d)]
     cmd += os.environ.get('RA2_HOST_ARGS', '').replace('{case}', d).split()  # extra host flags; {case} is the case's folder
     if original:
         cmd.append('--original')
@@ -752,6 +795,25 @@ def run(name, args, seconds, expect, every, original=False):
                         else 'timer x%d in %s' % (worst[1], worst[0]))
             if worst[1] > 1:
                 bad.append('the timer drawn %d times (%s)' % (worst[1], worst[0]))
+    # battle_menu: the art centred as on a 1024x768 screen, the strip unbroken
+    if expect.get('battle_menu'):
+        pics = sorted(f for f in os.listdir(d) if f.endswith('.bmp'))
+        m = battle_menu(os.path.join(d, pics[-1])) if pics else None
+        if pics:
+            subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', os.path.join(d, pics[-1]),
+                            os.path.join(d, 'last-full.png')], cwd=ROOT)
+        for f in pics:
+            os.remove(os.path.join(d, f))
+        if not m or m[2] is None or m[3] is None:
+            bad.append('no battle menu in the last picture')
+        else:
+            w, h, left, top, strip = m
+            seen.append('menu art at %d,%d, strip %.0f%%' % (left, top, strip * 100))
+            want = (max(0, (w - 1024) // 2), max(0, (h - 768) // 2))
+            if abs(left - want[0]) > 3 or abs(top - want[1]) > 3:
+                bad.append('menu art at %d,%d, wanted %d,%d' % (left, top, *want))
+            if strip < 0.95:
+                bad.append('the bottom strip drawn across %.0f%% of its width' % (strip * 100))
     # hdcheck: the overlay (RA2_HDVOX_CHECK) ran and left nothing outside the records
     if expect.get('hdcheck'):
         ov = re.findall(r'\[hdvox\] overlay \d+x\d+ at \dx: (\d+) calls, (\d+) pixels outside', text)
