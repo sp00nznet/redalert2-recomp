@@ -5,6 +5,15 @@ versions follow [SemVer](https://semver.org/).
 
 ## [Unreleased]
 
+### Fixed
+- Battle menus (pause, load, save, options) on screens larger than 1024x768,
+  both games: their art (856x736, made for 1024x768) was drawn at the top left
+  while their controls sit in an 800x600 box centred on the screen, so the list
+  and labels drifted off it; the art now goes where a centred 1024x768 screen
+  puts it. And the strip along the bottom of those menus stopped at 856 pixels
+  with a gap of black before its end cap; it now runs to the cap.
+  `run_lift.py` BATTLE_MENU, for every host.
+
 ## [0.1.4] - 2026-11-21
 
 ### Added
