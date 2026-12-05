@@ -5,6 +5,12 @@ versions follow [SemVer](https://semver.org/).
 
 ## [Unreleased]
 
+### Changed
+- macOS and Linux: the mouse is held in the picture in a battle only, and let
+  go in the menus, as on Windows; it was held everywhere. `[present]
+  cursorlock` (auto, on, off) in ra2.ini, as the Windows build reads it.
+  Needs pcrecomp's `hle_screen_confine(2)`.
+
 ## [0.1.4] - 2026-11-21
 
 ### Added

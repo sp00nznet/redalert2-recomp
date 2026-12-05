@@ -385,6 +385,12 @@ static void ini_path(void) {
 }
 static char g_saved_scale[32] = "sharp", g_saved_mod[128];
 static int g_saved_bars = 1, g_saved_full, g_saved_hd = -1;   /* -1: hdvoxels not in ra2.ini */
+/* [present] cursorlock, as the Windows build reads it: auto, on or off. On
+ * holds the mouse in the picture in a battle and lets it go in the menus
+ * (pcrecomp's hle_screen_confine(2)). Auto is on in Modern controls on
+ * Windows; this host has no Modern controls, so here it is on too: the lock
+ * that was always held, now let go in the menus. */
+static int g_cursor_lock = -1;          /* -1 auto, 0 off, 1 on */
 static void settings_load(char *scale, size_t n, int *bars, int *full) {
     FILE *f = g_ini[0] ? fopen(g_ini, "r") : NULL;
     char line[256];
@@ -399,6 +405,9 @@ static void settings_load(char *scale, size_t n, int *bars, int *full) {
         else if (!strcasecmp(line, "scale")) snprintf(scale, n, "%s", eq + 1);
         else if (!strcasecmp(line, "bars")) *bars = strcasecmp(eq + 1, "black") != 0;
         else if (!strcasecmp(line, "fullscreen")) *full = atoi(eq + 1);
+        else if (!strcasecmp(line, "cursorlock"))
+            g_cursor_lock = !strcasecmp(eq + 1, "on") || !strcmp(eq + 1, "1") ? 1
+                          : !strcasecmp(eq + 1, "off") || !strcmp(eq + 1, "0") ? 0 : -1;
         else if (!strcasecmp(line, "hdvoxels")) {         /* 0 off, 2 or 3 the scale; legacy 1 = 2x */
             int v = atoi(eq + 1);
             g_saved_hd = v == 1 ? 2 : v;
@@ -413,6 +422,7 @@ static void settings_save(const char *scale, int bars, int full) {
     if (!f) return;
     fprintf(f, "[present]\nscale=%s\nbars=%s\nfullscreen=%d\n", scale, bars ? "blur" : "black", full);
     if (ra2_vox_hd_on) fprintf(f, "hdvoxels=%d\n", ra2_vox_hd_show ? ra2_vox_scale() : 0);
+    fprintf(f, "cursorlock=%s\n", g_cursor_lock < 0 ? "auto" : g_cursor_lock ? "on" : "off");
     fprintf(f, "[mods]\nactive=%s\n", mods_active());
     fclose(f);
 }
@@ -570,6 +580,7 @@ int main(int argc, char **argv) {
         hle_screen_bars(bars);
         hle_screen_settings_hook = settings_save;
         hle_screen_cursor_hook = menus_use_windows_cursor;
+        hle_screen_confine(g_cursor_lock == 0 ? 0 : 2);   /* auto and on: in a battle only */
         if (hle_screen_open(RA2_TITLE, full, g_headless) != 0) return 1;
         mods_start(game_full, g_mod, g_saved_mod, argc, argv, settings_save_mod);
         /* In a window, HD vehicles are F10's to switch, off unless ra2.ini or
