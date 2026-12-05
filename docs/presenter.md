@@ -160,7 +160,10 @@ sidebar out shorter, and the presenter draws it larger.
   while the settings menu is open, when the window goes inactive (Alt-Tab, a
   click on another window) or is minimised, and on exit, and takes the mouse
   again when the window comes back. `cursorlock=auto` (the default) has it on
-  in Modern controls and off in Classic; `on` and `off` choose. F10, Controls,
+  in Modern controls and off in Classic; `on` and `off` choose. The native
+  macOS and Linux host reads the same setting: `on` and `auto` hold the mouse
+  in a battle and let it go in the menus (it has no Modern controls, and it
+  held the mouse everywhere before), `off` never holds it. F10, Controls,
   *Keep the mouse in the picture in battle* switches it. The log says
   `[input] cursor clip L,T,R,B` and `[input] cursor released (reason)`.
 - **Middle-drag pan** (Modern controls, in a battle). The middle button held
