@@ -341,6 +341,19 @@ static int menus_use_windows_cursor(void) {
     return !game_draws_cursor;
 }
 
+/* Red Alert 2 keeps its battle's resolution in the menus (Yuri's Revenge
+ * switches to 800x600 for them), so on a big screen the 800x600 menu sat
+ * small in the middle of a black screen. Outside a battle (no game frames,
+ * and the menus' Windows cursor up) the window shows just that 800x600,
+ * filled (pcrecomp's hle_screen_crop_hook: the mouse maps as ever). */
+#ifdef RA2_TARGET_GAME
+static int menu_crop(int w, int h, int *x, int *y, int *cw, int *ch) {
+    if (w <= 800 || h <= 600 || MEM32(RA2_GAME_FRAME_VA) || !menus_use_windows_cursor()) return 0;
+    *x = (w - 800) / 2, *y = (h - 600) / 2, *cw = 800, *ch = 600;
+    return 1;
+}
+#endif
+
 /* Without a recording, the same checksum lines at the same rate, from the
  * pump; and --dump-frames writes those frames as BMPs. */
 static void frame_pump(void) {
@@ -570,6 +583,9 @@ int main(int argc, char **argv) {
         hle_screen_bars(bars);
         hle_screen_settings_hook = settings_save;
         hle_screen_cursor_hook = menus_use_windows_cursor;
+#ifdef RA2_TARGET_GAME
+        hle_screen_crop_hook = menu_crop;
+#endif
         if (hle_screen_open(RA2_TITLE, full, g_headless) != 0) return 1;
         mods_start(game_full, g_mod, g_saved_mod, argc, argv, settings_save_mod);
         /* In a window, HD vehicles are F10's to switch, off unless ra2.ini or
