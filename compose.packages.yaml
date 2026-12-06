@@ -1,0 +1,37 @@
+services:
+  packages:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile.packages
+      target: packages
+    network_mode: none
+    volumes:
+      - type: bind
+        source: ./building/game-input
+        target: /inputs/game
+        read_only: true
+        bind:
+          create_host_path: false
+      - type: bind
+        source: ./building/dist
+        target: /out
+        bind:
+          create_host_path: false
+      - type: bind
+        source: ./building/logs
+        target: /logs
+        bind:
+          create_host_path: false
+      - type: volume
+        source: native-work
+        target: /work
+        volume:
+          nocopy: true
+  checks:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile.packages
+      target: checks
+    network_mode: none
+volumes:
+  native-work:

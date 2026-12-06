@@ -130,6 +130,9 @@ add_executable(ra2
 )
 target_include_directories(ra2 PRIVATE
   src/runtime ${GEN_DIR} ${PCRECOMP}/runtime/native32 ${PCRECOMP}/runtime/recomp32)
+if(CMAKE_C_COMPILER_ID MATCHES "Clang")
+  target_sources(ra2 PRIVATE src/runtime/clang_x86_intrinsics.c)
+endif()
 # RECOMP_RETADDR=0u: a stack imbalance during bring-up leaks a harmless 0, not
 # 0xDEAD0000 into a size argument (forcecommander).
 target_compile_definitions(ra2 PRIVATE RECOMP_RETADDR=0u _CRT_SECURE_NO_WARNINGS

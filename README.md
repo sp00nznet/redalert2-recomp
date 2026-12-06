@@ -67,6 +67,43 @@ it needs (on Windows, Visual Studio's Build Tools, asking for permission
 once). The installers aren't signed yet: on Windows, SmartScreen asks first
 (**More info**, then **Run anyway**); on a Mac, right-click it and pick **Open**.
 
+### Docker
+
+Use Docker with Compose and your complete supported game installation.
+Create `building/game-input/`, `building/logs/`, and `building/dist/` as your normal user.
+Copy the complete installation into `building/game-input/`.
+
+For both games on Windows and macOS, run:
+
+```sh
+docker compose -f compose.packages.yaml run --build --rm packages --packages-only
+```
+
+For both games on one platform, use:
+
+```sh
+docker compose -f compose.packages.yaml run --build --rm packages --packages-only --target windows
+docker compose -f compose.packages.yaml run --build --rm packages --packages-only --target macos
+```
+
+ZIPs go into `building/dist/YYYYMMDD_HHMM_build-<id>/`. The timestamp uses UTC.
+`--packages-only` removes temporary build logs after success.
+Failed builds keep their logs under `building/logs/`.
+The Docker cache remains for faster rebuilds.
+Without `--packages-only`, the result also contains logs, source evidence, and `build.json`.
+
+Extract a ZIP into any writable folder.
+Copy the complete installation into the unpacked package's adjacent `game/` folder.
+Then open the app or `Play.cmd`.
+Playing needs no Docker or developer tools.
+Mac files have local signatures. The apps are not notarized.
+
+See [build requirements and instructions](docs/building.md#docker-native-packages) for disk use, supported input, and retries.
+The builder passed tests on Linux ARM64. Linux x86-64 builder tests remain unperformed.
+The outputs target macOS ARM64 and Windows x86.
+Their [native gameplay and OS tests](docs/testing.md#native-package-qualification) remain unperformed.
+Historical results below do not establish that these Docker packages work on native systems.
+
 ### The setup scripts
 
 1. Download this repository (the green **Code** button, then **Download ZIP**)

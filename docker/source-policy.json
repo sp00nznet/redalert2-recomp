@@ -1,0 +1,77 @@
+{
+  "schema": 1,
+  "files": [
+    ".dockerignore",
+    ".gitignore",
+    "CHANGELOG.md",
+    "CMakeLists.txt",
+    "LICENSE",
+    "NOTICE.md",
+    "README.md",
+    "compose.packages.yaml",
+    "conformance-game.json",
+    "conformance.json",
+    "run_lift.py",
+    "pyproject.toml"
+  ],
+  "directories": [
+    "cmake",
+    "docker",
+    "src",
+    "tests",
+    "tools"
+  ],
+  "excluded_directories": [
+    ".git",
+    ".venv",
+    "__pycache__",
+    "analysis",
+    "artifacts",
+    "build",
+    "dist",
+    "game",
+    "game-input",
+    "gen",
+    "gen_game",
+    "original",
+    "recordings",
+    "runs",
+    "work",
+    "building",
+    ".dev"
+  ],
+  "excluded_directory_prefixes": [
+    "build-",
+    "cmake-build-"
+  ],
+  "excluded_files": [
+    ".DS_Store",
+    "Desktop.ini",
+    "Thumbs.db"
+  ],
+  "excluded_name_prefixes": [
+    "._"
+  ],
+  "excluded_suffixes": [
+    ".a",
+    ".bik",
+    ".dll",
+    ".dylib",
+    ".exe",
+    ".gz",
+    ".lib",
+    ".log",
+    ".mix",
+    ".mp3",
+    ".mp4",
+    ".o",
+    ".obj",
+    ".pdb",
+    ".pyc",
+    ".so",
+    ".tar",
+    ".tmp",
+    ".xz",
+    ".zip"
+  ]
+}

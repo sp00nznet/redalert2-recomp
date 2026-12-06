@@ -1,0 +1,523 @@
+{
+  "apt": {
+    "components": [
+      "main",
+      "universe"
+    ],
+    "packages": {
+      "amd64": {
+        "build-essential": {
+          "provenance_url": "https://snapshot.ubuntu.com/ubuntu/20261109T000000Z/dists/noble/main/binary-amd64/Packages.xz",
+          "sha256": "9b2159b95a4c01937309783c7c8a6ec8dfbcb7ffd604951c9713ac52ee9c7268",
+          "url": "https://snapshot.ubuntu.com/ubuntu/20261109T000000Z/pool/main/b/build-essential/build-essential_12.10ubuntu1_amd64.deb",
+          "version": "12.10ubuntu1"
+        },
+        "ca-certificates": {
+          "provenance_url": "https://snapshot.ubuntu.com/ubuntu/20261109T000000Z/dists/noble-updates/main/binary-amd64/Packages.xz",
+          "sha256": "f9fbacd417b515450b831032cc39d18059e9874e67525679a43c16071dabf9a0",
+          "url": "https://snapshot.ubuntu.com/ubuntu/20261109T000000Z/pool/main/c/ca-certificates/ca-certificates_20260816ubuntu0.24.04.2_all.deb",
+          "version": "20260816ubuntu0.24.04.2"
+        },
+        "clang-18": {
+          "provenance_url": "https://snapshot.ubuntu.com/ubuntu/20261109T000000Z/dists/noble-updates/universe/binary-amd64/Packages.xz",
+          "sha256": "628b16701014ef7ad648380b20ea74b90dd543857f933b3e34d2fc042783de25",
+          "url": "https://snapshot.ubuntu.com/ubuntu/20261109T000000Z/pool/universe/l/llvm-toolchain-18/clang-18_18.1.3-1ubuntu1_amd64.deb",
+          "version": "1:18.1.3-1ubuntu1"
+        },
+        "cmake": {
+          "provenance_url": "https://snapshot.ubuntu.com/ubuntu/20261109T000000Z/dists/noble/main/binary-amd64/Packages.xz",
+          "sha256": "4b0a7f8c0daf27b26b46997d994ae5d1ee7a3d11dfcda9f7627bb1462c162295",
+          "url": "https://snapshot.ubuntu.com/ubuntu/20261109T000000Z/pool/main/c/cmake/cmake_3.28.3-1build7_amd64.deb",
+          "version": "3.28.3-1build7"
+        },
+        "curl": {
+          "provenance_url": "https://snapshot.ubuntu.com/ubuntu/20261109T000000Z/dists/noble-updates/main/binary-amd64/Packages.xz",
+          "sha256": "3c5ca6af64370cfb0fac85876d8025563005cbd399fcaf7e34bbde9051058ae0",
+          "url": "https://snapshot.ubuntu.com/ubuntu/20261109T000000Z/pool/main/c/curl/curl_8.5.0-2ubuntu10.16_amd64.deb",
+          "version": "8.5.0-2ubuntu10.16"
+        },
+        "file": {
+          "provenance_url": "https://snapshot.ubuntu.com/ubuntu/20261109T000000Z/dists/noble/main/binary-amd64/Packages.xz",
+          "sha256": "17dae1d6e803d0304e318f451c8abf62cbd5bb2a0068300cdeea77c62075b895",
+          "url": "https://snapshot.ubuntu.com/ubuntu/20261109T000000Z/pool/main/f/file/file_5.45-3build1_amd64.deb",
+          "version": "1:5.45-3build1"
+        },
+        "git": {
+          "provenance_url": "https://snapshot.ubuntu.com/ubuntu/20261109T000000Z/dists/noble-updates/main/binary-amd64/Packages.xz",
+          "sha256": "c79b7948ef9860c97ec74293a90178676e63368a0711c95c28a55af4edf1adab",
+          "url": "https://snapshot.ubuntu.com/ubuntu/20261109T000000Z/pool/main/g/git/git_2.43.0-1ubuntu7.4_amd64.deb",
+          "version": "1:2.43.0-1ubuntu7.4"
+        },
+        "libarchive-tools": {
+          "provenance_url": "https://snapshot.ubuntu.com/ubuntu/20261109T000000Z/dists/noble-updates/universe/binary-amd64/Packages.xz",
+          "sha256": "fdf82db06032e81bda08a6723dbfeea4fe3cb05a6efb3ac1469c1aa9264fbd15",
+          "url": "https://snapshot.ubuntu.com/ubuntu/20261109T000000Z/pool/universe/liba/libarchive/libarchive-tools_3.7.2-2ubuntu0.9_amd64.deb",
+          "version": "3.7.2-2ubuntu0.9"
+        },
+        "libssl3t64": {
+          "provenance_url": "https://snapshot.ubuntu.com/ubuntu/20261109T000000Z/dists/noble-updates/main/binary-amd64/Packages.xz",
+          "sha256": "219f43b1cd836a4da550938db5fda93160d269d39a4edcf1f1ce698a470db797",
+          "url": "https://snapshot.ubuntu.com/ubuntu/20261109T000000Z/pool/main/o/openssl/libssl3t64_3.0.13-0ubuntu3.16_amd64.deb",
+          "version": "3.0.13-0ubuntu3.16"
+        },
+        "libtinfo6": {
+          "provenance_url": "https://snapshot.ubuntu.com/ubuntu/20261109T000000Z/dists/noble-updates/main/binary-amd64/Packages.xz",
+          "sha256": "b67a6df2bdab61d273eabebd208bb6a3fb12618a390a067e1ee305a409ff03d9",
+          "url": "https://snapshot.ubuntu.com/ubuntu/20261109T000000Z/pool/main/n/ncurses/libtinfo6_6.4+20240113-1ubuntu2.2_amd64.deb",
+          "version": "6.4+20240113-1ubuntu2.2"
+        },
+        "libxml2": {
+          "provenance_url": "https://snapshot.ubuntu.com/ubuntu/20261109T000000Z/dists/noble-updates/main/binary-amd64/Packages.xz",
+          "sha256": "c5a065f85c1e6f605741e365e40cad71c3ceb0e85e2791400bd35b8896e12ad1",
+          "url": "https://snapshot.ubuntu.com/ubuntu/20261109T000000Z/pool/main/libx/libxml2/libxml2_2.9.14+dfsg-1.3ubuntu3.10_amd64.deb",
+          "version": "2.9.14+dfsg-1.3ubuntu3.10"
+        },
+        "libzstd1": {
+          "provenance_url": "https://snapshot.ubuntu.com/ubuntu/20261109T000000Z/dists/noble-updates/main/binary-amd64/Packages.xz",
+          "sha256": "dfcf25061e07aad7efd3f4f880ba5ad4d4d09ebe7fc8cc77ab6b8a161d6d4727",
+          "url": "https://snapshot.ubuntu.com/ubuntu/20261109T000000Z/pool/main/libz/libzstd/libzstd1_1.5.5+dfsg2-2build1.1_amd64.deb",
+          "version": "1.5.5+dfsg2-2build1.1"
+        },
+        "lld-18": {
+          "provenance_url": "https://snapshot.ubuntu.com/ubuntu/20261109T000000Z/dists/noble-updates/universe/binary-amd64/Packages.xz",
+          "sha256": "c574594d714bf445f4c2323fa99374c05b79be09a3899edbf9d4b7265c9ccc57",
+          "url": "https://snapshot.ubuntu.com/ubuntu/20261109T000000Z/pool/universe/l/llvm-toolchain-18/lld-18_18.1.3-1ubuntu1_amd64.deb",
+          "version": "1:18.1.3-1ubuntu1"
+        },
+        "llvm-18": {
+          "provenance_url": "https://snapshot.ubuntu.com/ubuntu/20261109T000000Z/dists/noble-updates/universe/binary-amd64/Packages.xz",
+          "sha256": "139cb82e16e75fcdd4a56562804ff9bfb482b65d0929580d621d28088075a27e",
+          "url": "https://snapshot.ubuntu.com/ubuntu/20261109T000000Z/pool/universe/l/llvm-toolchain-18/llvm-18_18.1.3-1ubuntu1_amd64.deb",
+          "version": "1:18.1.3-1ubuntu1"
+        },
+        "make": {
+          "provenance_url": "https://snapshot.ubuntu.com/ubuntu/20261109T000000Z/dists/noble/main/binary-amd64/Packages.xz",
+          "sha256": "1fe6a815b56c7b6e9ce4086a363f09444bbd0a0d30e230c453d0b78e44b57a99",
+          "url": "https://snapshot.ubuntu.com/ubuntu/20261109T000000Z/pool/main/m/make-dfsg/make_4.3-4.1build2_amd64.deb",
+          "version": "4.3-4.1build2"
+        },
+        "ninja-build": {
+          "provenance_url": "https://snapshot.ubuntu.com/ubuntu/20261109T000000Z/dists/noble/universe/binary-amd64/Packages.xz",
+          "sha256": "6a17f76a0f75586f1292f6c61a9b07fd0dec963baf6a102b17673f601c6b323a",
+          "url": "https://snapshot.ubuntu.com/ubuntu/20261109T000000Z/pool/universe/n/ninja-build/ninja-build_1.11.1-2_amd64.deb",
+          "version": "1.11.1-2"
+        },
+        "pkg-config": {
+          "provenance_url": "https://snapshot.ubuntu.com/ubuntu/20261109T000000Z/dists/noble/main/binary-amd64/Packages.xz",
+          "sha256": "16bda455d9216da31ad55d72df5a7380cb9d5ac32a2393941cab262a4e5b526f",
+          "url": "https://snapshot.ubuntu.com/ubuntu/20261109T000000Z/pool/main/p/pkgconf/pkg-config_1.8.1-2build1_amd64.deb",
+          "version": "1.8.1-2build1"
+        },
+        "python3": {
+          "provenance_url": "https://snapshot.ubuntu.com/ubuntu/20261109T000000Z/dists/noble-updates/main/binary-amd64/Packages.xz",
+          "sha256": "e691b9cc40841c41bbdc50bd794c876cb1b1801306ea27b06e9a1458180df1e9",
+          "url": "https://snapshot.ubuntu.com/ubuntu/20261109T000000Z/pool/main/p/python3-defaults/python3_3.12.3-0ubuntu2.1_amd64.deb",
+          "version": "3.12.3-0ubuntu2.1"
+        },
+        "python3-venv": {
+          "provenance_url": "https://snapshot.ubuntu.com/ubuntu/20261109T000000Z/dists/noble-updates/universe/binary-amd64/Packages.xz",
+          "sha256": "16d50387b7656796b79e2c059d06774dfe9fe3f42808d8d50b332ceb780f508a",
+          "url": "https://snapshot.ubuntu.com/ubuntu/20261109T000000Z/pool/universe/p/python3-defaults/python3-venv_3.12.3-0ubuntu2.1_amd64.deb",
+          "version": "3.12.3-0ubuntu2.1"
+        },
+        "unzip": {
+          "provenance_url": "https://snapshot.ubuntu.com/ubuntu/20261109T000000Z/dists/noble-updates/main/binary-amd64/Packages.xz",
+          "sha256": "a505b9d491386167bd8e14e3383315a4a7d6539e4406745901ccf009a7988271",
+          "url": "https://snapshot.ubuntu.com/ubuntu/20261109T000000Z/pool/main/u/unzip/unzip_6.0-28ubuntu4.1_amd64.deb",
+          "version": "6.0-28ubuntu4.1"
+        },
+        "xz-utils": {
+          "provenance_url": "https://snapshot.ubuntu.com/ubuntu/20261109T000000Z/dists/noble-updates/main/binary-amd64/Packages.xz",
+          "sha256": "18ef3c30308990626cfbda8b6336ef6ef5a412d1991bdad0cdaa226fd2041ffe",
+          "url": "https://snapshot.ubuntu.com/ubuntu/20261109T000000Z/pool/main/x/xz-utils/xz-utils_5.6.1+really5.4.5-1ubuntu0.4_amd64.deb",
+          "version": "5.6.1+really5.4.5-1ubuntu0.4"
+        },
+        "zip": {
+          "provenance_url": "https://snapshot.ubuntu.com/ubuntu/20261109T000000Z/dists/noble-updates/main/binary-amd64/Packages.xz",
+          "sha256": "30b325b542ef8e9a22a5e1e1cfce8c4f4b75db73e339e76bf405b635861f1f76",
+          "url": "https://snapshot.ubuntu.com/ubuntu/20261109T000000Z/pool/main/z/zip/zip_3.0-13ubuntu0.2_amd64.deb",
+          "version": "3.0-13ubuntu0.2"
+        },
+        "zlib1g-dev": {
+          "provenance_url": "https://snapshot.ubuntu.com/ubuntu/20261109T000000Z/dists/noble-updates/main/binary-amd64/Packages.xz",
+          "sha256": "419902a649e1078f24596cdf31ced9c839519828790f59888056fcdcd58e8a28",
+          "url": "https://snapshot.ubuntu.com/ubuntu/20261109T000000Z/pool/main/z/zlib/zlib1g-dev_1.3.dfsg-3.1ubuntu2.3_amd64.deb",
+          "version": "1:1.3.dfsg-3.1ubuntu2.3"
+        }
+      },
+      "arm64": {
+        "build-essential": {
+          "provenance_url": "https://snapshot.ubuntu.com/ubuntu/20261109T000000Z/dists/noble/main/binary-arm64/Packages.xz",
+          "sha256": "6242b151676903160a5eeaffcddaba3d1c77b1d94d60dfad28c2d8c505cd9dee",
+          "url": "https://snapshot.ubuntu.com/ubuntu/20261109T000000Z/pool/main/b/build-essential/build-essential_12.10ubuntu1_arm64.deb",
+          "version": "12.10ubuntu1"
+        },
+        "ca-certificates": {
+          "provenance_url": "https://snapshot.ubuntu.com/ubuntu/20261109T000000Z/dists/noble-updates/main/binary-arm64/Packages.xz",
+          "sha256": "f9fbacd417b515450b831032cc39d18059e9874e67525679a43c16071dabf9a0",
+          "url": "https://snapshot.ubuntu.com/ubuntu/20261109T000000Z/pool/main/c/ca-certificates/ca-certificates_20260816ubuntu0.24.04.2_all.deb",
+          "version": "20260816ubuntu0.24.04.2"
+        },
+        "clang-18": {
+          "provenance_url": "https://snapshot.ubuntu.com/ubuntu/20261109T000000Z/dists/noble-updates/universe/binary-arm64/Packages.xz",
+          "sha256": "e3a70e054d3c0d0841cd7d1555deeab82d75609d34438b1cfc1b187b0add7d77",
+          "url": "https://snapshot.ubuntu.com/ubuntu/20261109T000000Z/pool/universe/l/llvm-toolchain-18/clang-18_18.1.3-1ubuntu1_arm64.deb",
+          "version": "1:18.1.3-1ubuntu1"
+        },
+        "cmake": {
+          "provenance_url": "https://snapshot.ubuntu.com/ubuntu/20261109T000000Z/dists/noble/main/binary-arm64/Packages.xz",
+          "sha256": "0bf2a58f636ad286e7f4552e709dfd1209a4d70056548a6c0c4965d7067e95a5",
+          "url": "https://snapshot.ubuntu.com/ubuntu/20261109T000000Z/pool/main/c/cmake/cmake_3.28.3-1build7_arm64.deb",
+          "version": "3.28.3-1build7"
+        },
+        "curl": {
+          "provenance_url": "https://snapshot.ubuntu.com/ubuntu/20261109T000000Z/dists/noble-updates/main/binary-arm64/Packages.xz",
+          "sha256": "b3f66040e895d5a2bb9eb3fca5d98766997348080e445c209a29b1819a9a7d60",
+          "url": "https://snapshot.ubuntu.com/ubuntu/20261109T000000Z/pool/main/c/curl/curl_8.5.0-2ubuntu10.16_arm64.deb",
+          "version": "8.5.0-2ubuntu10.16"
+        },
+        "file": {
+          "provenance_url": "https://snapshot.ubuntu.com/ubuntu/20261109T000000Z/dists/noble/main/binary-arm64/Packages.xz",
+          "sha256": "aaced56de3dfca0c9a9b6bd4b80b45dcc8d712d02e213ae1fce5f0c8cfdffb28",
+          "url": "https://snapshot.ubuntu.com/ubuntu/20261109T000000Z/pool/main/f/file/file_5.45-3build1_arm64.deb",
+          "version": "1:5.45-3build1"
+        },
+        "git": {
+          "provenance_url": "https://snapshot.ubuntu.com/ubuntu/20261109T000000Z/dists/noble-updates/main/binary-arm64/Packages.xz",
+          "sha256": "b46ef5ad7292f8ae69a7ec18c05e5b40f6c1fca837df2ce4b05b05bd46c9dc2b",
+          "url": "https://snapshot.ubuntu.com/ubuntu/20261109T000000Z/pool/main/g/git/git_2.43.0-1ubuntu7.4_arm64.deb",
+          "version": "1:2.43.0-1ubuntu7.4"
+        },
+        "libarchive-tools": {
+          "provenance_url": "https://snapshot.ubuntu.com/ubuntu/20261109T000000Z/dists/noble-updates/universe/binary-arm64/Packages.xz",
+          "sha256": "adab778ae0cfe8e0575691c6dfd0c4c4198f11b4497efc125ff0b25732d15fac",
+          "url": "https://snapshot.ubuntu.com/ubuntu/20261109T000000Z/pool/universe/liba/libarchive/libarchive-tools_3.7.2-2ubuntu0.9_arm64.deb",
+          "version": "3.7.2-2ubuntu0.9"
+        },
+        "libssl3t64": {
+          "provenance_url": "https://snapshot.ubuntu.com/ubuntu/20261109T000000Z/dists/noble-updates/main/binary-arm64/Packages.xz",
+          "sha256": "8b2dff5ee02f3e1eaaf8106ff372c5ba61b88ee57b7658e163a2de0b90b4956e",
+          "url": "https://snapshot.ubuntu.com/ubuntu/20261109T000000Z/pool/main/o/openssl/libssl3t64_3.0.13-0ubuntu3.16_arm64.deb",
+          "version": "3.0.13-0ubuntu3.16"
+        },
+        "libtinfo6": {
+          "provenance_url": "https://snapshot.ubuntu.com/ubuntu/20261109T000000Z/dists/noble-updates/main/binary-arm64/Packages.xz",
+          "sha256": "00570dce13bd89b31e4f433001fb0a55436e57a76370afbae6c5ac491b3dd3e9",
+          "url": "https://snapshot.ubuntu.com/ubuntu/20261109T000000Z/pool/main/n/ncurses/libtinfo6_6.4+20240113-1ubuntu2.2_arm64.deb",
+          "version": "6.4+20240113-1ubuntu2.2"
+        },
+        "libxml2": {
+          "provenance_url": "https://snapshot.ubuntu.com/ubuntu/20261109T000000Z/dists/noble-updates/main/binary-arm64/Packages.xz",
+          "sha256": "a80d5bb7f41abae8cf3bd822672f732bd91eef8f2fabdadec3beab02acd1ca01",
+          "url": "https://snapshot.ubuntu.com/ubuntu/20261109T000000Z/pool/main/libx/libxml2/libxml2_2.9.14+dfsg-1.3ubuntu3.10_arm64.deb",
+          "version": "2.9.14+dfsg-1.3ubuntu3.10"
+        },
+        "libzstd1": {
+          "provenance_url": "https://snapshot.ubuntu.com/ubuntu/20261109T000000Z/dists/noble-updates/main/binary-arm64/Packages.xz",
+          "sha256": "ea7d6e9fde577ea14dbf07fdfb74d6287eb09c6cba4a9d63abdcb87b0ec54bcc",
+          "url": "https://snapshot.ubuntu.com/ubuntu/20261109T000000Z/pool/main/libz/libzstd/libzstd1_1.5.5+dfsg2-2build1.1_arm64.deb",
+          "version": "1.5.5+dfsg2-2build1.1"
+        },
+        "lld-18": {
+          "provenance_url": "https://snapshot.ubuntu.com/ubuntu/20261109T000000Z/dists/noble-updates/universe/binary-arm64/Packages.xz",
+          "sha256": "c33a2e048536e6d902a9f209d114d049b5becbedb94d11eb77f313cad95a830c",
+          "url": "https://snapshot.ubuntu.com/ubuntu/20261109T000000Z/pool/universe/l/llvm-toolchain-18/lld-18_18.1.3-1ubuntu1_arm64.deb",
+          "version": "1:18.1.3-1ubuntu1"
+        },
+        "llvm-18": {
+          "provenance_url": "https://snapshot.ubuntu.com/ubuntu/20261109T000000Z/dists/noble-updates/universe/binary-arm64/Packages.xz",
+          "sha256": "1d9c87ff9fe17d0ee00703ec0f339ab687e2807b3508b51cf517e05281de104d",
+          "url": "https://snapshot.ubuntu.com/ubuntu/20261109T000000Z/pool/universe/l/llvm-toolchain-18/llvm-18_18.1.3-1ubuntu1_arm64.deb",
+          "version": "1:18.1.3-1ubuntu1"
+        },
+        "make": {
+          "provenance_url": "https://snapshot.ubuntu.com/ubuntu/20261109T000000Z/dists/noble/main/binary-arm64/Packages.xz",
+          "sha256": "3bbbf5d426bc68fc232fc4e20f135aaf3eb76a514839acf82eeffa0dce9c81d4",
+          "url": "https://snapshot.ubuntu.com/ubuntu/20261109T000000Z/pool/main/m/make-dfsg/make_4.3-4.1build2_arm64.deb",
+          "version": "4.3-4.1build2"
+        },
+        "ninja-build": {
+          "provenance_url": "https://snapshot.ubuntu.com/ubuntu/20261109T000000Z/dists/noble/universe/binary-arm64/Packages.xz",
+          "sha256": "b261a758b0c07e7ffa0d56b34e577d5c2d0122aa14f806a176e9b2609b2706b0",
+          "url": "https://snapshot.ubuntu.com/ubuntu/20261109T000000Z/pool/universe/n/ninja-build/ninja-build_1.11.1-2_arm64.deb",
+          "version": "1.11.1-2"
+        },
+        "pkg-config": {
+          "provenance_url": "https://snapshot.ubuntu.com/ubuntu/20261109T000000Z/dists/noble/main/binary-arm64/Packages.xz",
+          "sha256": "460d166c529651438347548fc1b2731440ce52c2643f678ec993a29dce5a3647",
+          "url": "https://snapshot.ubuntu.com/ubuntu/20261109T000000Z/pool/main/p/pkgconf/pkg-config_1.8.1-2build1_arm64.deb",
+          "version": "1.8.1-2build1"
+        },
+        "python3": {
+          "provenance_url": "https://snapshot.ubuntu.com/ubuntu/20261109T000000Z/dists/noble-updates/main/binary-arm64/Packages.xz",
+          "sha256": "ea792b91e0fc9e249b96b960d14e04a8b7107029988546e8dd3511b74a693a6c",
+          "url": "https://snapshot.ubuntu.com/ubuntu/20261109T000000Z/pool/main/p/python3-defaults/python3_3.12.3-0ubuntu2.1_arm64.deb",
+          "version": "3.12.3-0ubuntu2.1"
+        },
+        "python3-venv": {
+          "provenance_url": "https://snapshot.ubuntu.com/ubuntu/20261109T000000Z/dists/noble-updates/universe/binary-arm64/Packages.xz",
+          "sha256": "bc65fb7e4dc802383e21852f00fe1d69745faa5a17b7fbb5dd3b97c0ba738965",
+          "url": "https://snapshot.ubuntu.com/ubuntu/20261109T000000Z/pool/universe/p/python3-defaults/python3-venv_3.12.3-0ubuntu2.1_arm64.deb",
+          "version": "3.12.3-0ubuntu2.1"
+        },
+        "unzip": {
+          "provenance_url": "https://snapshot.ubuntu.com/ubuntu/20261109T000000Z/dists/noble-updates/main/binary-arm64/Packages.xz",
+          "sha256": "6c03087d20f67ec7333b65090e4bbcb7f680d4c045b1e81c8421634e87297d23",
+          "url": "https://snapshot.ubuntu.com/ubuntu/20261109T000000Z/pool/main/u/unzip/unzip_6.0-28ubuntu4.1_arm64.deb",
+          "version": "6.0-28ubuntu4.1"
+        },
+        "xz-utils": {
+          "provenance_url": "https://snapshot.ubuntu.com/ubuntu/20261109T000000Z/dists/noble-updates/main/binary-arm64/Packages.xz",
+          "sha256": "1f7132ef96fa045322084a64693e775e755db3d035cf4681865471020d1004bd",
+          "url": "https://snapshot.ubuntu.com/ubuntu/20261109T000000Z/pool/main/x/xz-utils/xz-utils_5.6.1+really5.4.5-1ubuntu0.4_arm64.deb",
+          "version": "5.6.1+really5.4.5-1ubuntu0.4"
+        },
+        "zip": {
+          "provenance_url": "https://snapshot.ubuntu.com/ubuntu/20261109T000000Z/dists/noble-updates/main/binary-arm64/Packages.xz",
+          "sha256": "eb5cdd968c17cbd740c602a822402f8209def950ae2be36338658f2c7e145c04",
+          "url": "https://snapshot.ubuntu.com/ubuntu/20261109T000000Z/pool/main/z/zip/zip_3.0-13ubuntu0.2_arm64.deb",
+          "version": "3.0-13ubuntu0.2"
+        },
+        "zlib1g-dev": {
+          "provenance_url": "https://snapshot.ubuntu.com/ubuntu/20261109T000000Z/dists/noble-updates/main/binary-arm64/Packages.xz",
+          "sha256": "5ad30e35e9bb0a66a1af4d1bac3d9f2035658040affec533e058001259e2796f",
+          "url": "https://snapshot.ubuntu.com/ubuntu/20261109T000000Z/pool/main/z/zlib/zlib1g-dev_1.3.dfsg-3.1ubuntu2.3_arm64.deb",
+          "version": "1:1.3.dfsg-3.1ubuntu2.3"
+        }
+      }
+    },
+    "snapshot": "20261109T000000Z",
+    "suites": [
+      "noble",
+      "noble-updates",
+      "noble-security"
+    ],
+    "url": "https://snapshot.ubuntu.com/ubuntu/20261109T000000Z/"
+  },
+  "compiler_rt": {
+    "build_flags": [
+      "-mmacosx-version-min=11.0",
+      "-O2",
+      "-fPIC",
+      "-fvisibility=hidden"
+    ],
+    "component": "lib/builtins/os_version_check.c",
+    "provenance_url": "https://github.com/llvm/llvm-project/releases/tag/llvmorg-18.1.3",
+    "repository": "https://github.com/llvm/llvm-project",
+    "sha256": "9a7df9300413696b0c4f7ff1e2729cb82aca375f35c05d698c44f26a4edf1c27",
+    "url": "https://github.com/llvm/llvm-project/releases/download/llvmorg-18.1.3/compiler-rt-18.1.3.src.tar.xz",
+    "verification": "downloaded-and-hashed",
+    "version": "18.1.3"
+  },
+  "macos_libraries": {
+    "SDL2_ttf": {
+      "flags": [
+        "-DBUILD_SHARED_LIBS=ON",
+        "-DSDL2TTF_SAMPLES=OFF",
+        "-DSDL2TTF_VENDORED=OFF",
+        "-DSDL2TTF_HARFBUZZ=OFF"
+      ],
+      "provenance_url": "https://github.com/libsdl-org/SDL_ttf/releases/download/release-2.24.0/SDL2_ttf-2.24.0.tar.gz",
+      "sha256": "0b2bf1e7b6568adbdbc9bb924643f79d9dedafe061fa1ed687d1d9ac4e453bfd",
+      "url": "https://github.com/libsdl-org/SDL_ttf/releases/download/release-2.24.0/SDL2_ttf-2.24.0.tar.gz",
+      "verification": "downloaded-and-hashed",
+      "version": "2.24.0"
+    },
+    "SDL3": {
+      "flags": [
+        "-DSDL_SHARED=ON",
+        "-DSDL_STATIC=OFF",
+        "-DSDL_TEST_LIBRARY=OFF",
+        "-DSDL_TESTS=OFF",
+        "-DSDL_EXAMPLES=OFF",
+        "-DSDL_INSTALL_DOCS=OFF"
+      ],
+      "provenance_url": "https://github.com/libsdl-org/SDL/releases/download/release-3.4.18/SDL3-3.4.18.tar.gz",
+      "sha256": "9c75cf16330322c217dedd2e0609f1124f1b54b8633e763467b4684d0f4334a3",
+      "url": "https://github.com/libsdl-org/SDL/releases/download/release-3.4.18/SDL3-3.4.18.tar.gz",
+      "verification": "downloaded-and-hashed",
+      "version": "3.4.18"
+    },
+    "ffmpeg": {
+      "flags": [
+        "--enable-shared",
+        "--disable-static",
+        "--disable-everything",
+        "--disable-programs",
+        "--disable-doc",
+        "--disable-network",
+        "--disable-autodetect",
+        "--disable-x86asm",
+        "--disable-avdevice",
+        "--disable-avfilter",
+        "--disable-swscale",
+        "--enable-demuxer=bink,mp3",
+        "--enable-decoder=bink,binkaudio_dct,binkaudio_rdft,mp3,mp3float",
+        "--enable-parser=mpegaudio",
+        "--enable-protocol=file"
+      ],
+      "provenance_url": "https://ffmpeg.org/releases/ffmpeg-9.0.2.tar.xz",
+      "sha256": "8c3850283eb25fa026482078a04051e0be17347b09ef81a0849bec15a96e002e",
+      "url": "https://ffmpeg.org/releases/ffmpeg-9.0.2.tar.xz",
+      "verification": "downloaded-and-hashed",
+      "version": "9.0.2"
+    },
+    "freetype": {
+      "flags": [
+        "-DBUILD_SHARED_LIBS=ON",
+        "-DFT_DISABLE_HARFBUZZ=ON",
+        "-DFT_DISABLE_BROTLI=ON",
+        "-DFT_DISABLE_BZIP2=ON",
+        "-DFT_DISABLE_PNG=ON"
+      ],
+      "provenance_url": "https://download.savannah.gnu.org/releases/freetype/freetype-2.13.3.tar.xz",
+      "sha256": "0550350666d427c74daeb85d5ac7bb353acba5f76956395995311a9c6f063289",
+      "url": "https://download.savannah.gnu.org/releases/freetype/freetype-2.13.3.tar.xz",
+      "verification": "downloaded-and-hashed",
+      "version": "2.13.3"
+    },
+    "sdl2-compat": {
+      "flags": [
+        "-DSDL2COMPAT_TESTS=OFF",
+        "-DSDL2COMPAT_STATIC=OFF"
+      ],
+      "provenance_url": "https://github.com/libsdl-org/sdl2-compat/releases/download/release-2.32.74/sdl2-compat-2.32.74.tar.gz",
+      "sha256": "ec68abde77e2e459c8abc4f9587b8976b5d2a657b2bfda2fb3a079b0f8924588",
+      "url": "https://github.com/libsdl-org/sdl2-compat/releases/download/release-2.32.74/sdl2-compat-2.32.74.tar.gz",
+      "verification": "downloaded-and-hashed",
+      "version": "2.32.74"
+    }
+  },
+  "osxcross": {
+    "commit": "a8e38355c7c4a2126cf518d28a6eaad920393eab",
+    "deployment_target": "11.0",
+    "index_digest": "sha256:832e027d26eefd7189b9f742d363f629716bc5592e5b1427b11953f903422a64",
+    "linux_children": {
+      "amd64": "sha256:4f02c0fdfa6881564180b064cef880d12fa007510529a1056c12902207250db9",
+      "arm64": "sha256:5dfa86582f8749f46e5e07e105eb41e1c29a667404fdc5da550f46c84e40f112"
+    },
+    "provenance_url": "https://registry-1.docker.io/v2/crazymax/osxcross/manifests/sha256:832e027d26eefd7189b9f742d363f629716bc5592e5b1427b11953f903422a64",
+    "reference": "sha256:832e027d26eefd7189b9f742d363f629716bc5592e5b1427b11953f903422a64",
+    "repository": "https://github.com/crazy-max/docker-osxcross",
+    "sdk": "MacOSX26.1.sdk",
+    "sdk_provenance_url": "https://github.com/joseluisq/macosx-sdks/releases/tag/26.1",
+    "terms_url": "https://www.apple.com/legal/sla/"
+  },
+  "pcrecomp": {
+    "commit": "a67767bed6ee1085fc6614f34c80ebfc25908f72",
+    "provenance_url": "https://api.github.com/repos/sp00nznet/pcrecomp/commits/a67767bed6ee1085fc6614f34c80ebfc25908f72",
+    "repository": "https://github.com/sp00nznet/pcrecomp",
+    "sha256": "80b82589aeb426f4230dfb4c7e5de62505350fffe1e7acc80e60944f80175d8d",
+    "url": "https://codeload.github.com/sp00nznet/pcrecomp/tar.gz/a67767bed6ee1085fc6614f34c80ebfc25908f72",
+    "verification": "downloaded-and-hashed"
+  },
+  "pending_probes": [
+    "Native Linux arm64 tool execution, embedded SDK and macOS 11 C/Objective-C link probes",
+    "Native Linux amd64 tool execution and complete packages (T09)",
+    "Pinned Microsoft manifest and x86 SDK/CRT provisioning with xwin 0.6.6",
+    "Target dependency compilation, load-path relocation and ad-hoc signatures"
+  ],
+  "python": {
+    "capstone": {
+      "version": "5.0.6",
+      "wheels": {
+        "amd64": {
+          "provenance_url": "https://pypi.org/pypi/capstone/5.0.6/json",
+          "sha256": "0358855773100bb91ae6681fabce7299df83156945ba943f6211061a592c54a6",
+          "url": "https://files.pythonhosted.org/packages/78/7f/ec0687bbe8f6b128f1d41d90ec7cedfd1aaaa4ecb1ae8d334acc7dad8013/capstone-5.0.6-py3-none-manylinux_2_17_x86_64.manylinux2014_x86_64.whl"
+        },
+        "arm64": {
+          "provenance_url": "https://pypi.org/pypi/capstone/5.0.6/json",
+          "sha256": "fa7892f0c89455078c18f07d2d309fb07baa53061b8f9a63db1ea00d41a46726",
+          "url": "https://files.pythonhosted.org/packages/ba/a2/d1bdb7260ade8165182979ea16098ef3a37c01316140511a611e549dbfe3/capstone-5.0.6-py3-none-manylinux_2_17_aarch64.manylinux2014_aarch64.whl"
+        }
+      }
+    },
+    "pefile": {
+      "version": "2024.8.26",
+      "wheels": {
+        "amd64": {
+          "provenance_url": "https://pypi.org/pypi/pefile/2024.8.26/json",
+          "sha256": "76f8b485dcd3b1bb8166f1128d395fa3d87af26360c2358fb75b80019b957c6f",
+          "url": "https://files.pythonhosted.org/packages/54/16/12b82f791c7f50ddec566873d5bdd245baa1491bac11d15ffb98aecc8f8b/pefile-2024.8.26-py3-none-any.whl"
+        },
+        "arm64": {
+          "provenance_url": "https://pypi.org/pypi/pefile/2024.8.26/json",
+          "sha256": "76f8b485dcd3b1bb8166f1128d395fa3d87af26360c2358fb75b80019b957c6f",
+          "url": "https://files.pythonhosted.org/packages/54/16/12b82f791c7f50ddec566873d5bdd245baa1491bac11d15ffb98aecc8f8b/pefile-2024.8.26-py3-none-any.whl"
+        }
+      }
+    }
+  },
+  "schema": 1,
+  "source": {
+    "baseline_commit": "c973ad7f6e04079f89a46ad38a905bcda7070e32",
+    "repository": "https://github.com/sp00nznet/redalert2-recomp"
+  },
+  "tools": {
+    "rcodesign": {
+      "binaries": {
+        "amd64": {
+          "provenance_url": "https://api.github.com/repos/indygreg/apple-platform-rs/releases/tags/apple-codesign/0.29.0",
+          "sha256": "dbe85cedd8ee4217b64e9a0e4c2aef92ab8bcaaa41f20bde99781ff02e600002",
+          "url": "https://github.com/indygreg/apple-platform-rs/releases/download/apple-codesign/0.29.0/apple-codesign-0.29.0-x86_64-unknown-linux-musl.tar.gz",
+          "verification": "upstream-checksum"
+        },
+        "arm64": {
+          "provenance_url": "https://api.github.com/repos/indygreg/apple-platform-rs/releases/tags/apple-codesign/0.29.0",
+          "sha256": "4af92c87ddf52f5f2d1258a3b4e56c7dcb8f1b2468df744976c5f139e031961f",
+          "url": "https://github.com/indygreg/apple-platform-rs/releases/download/apple-codesign/0.29.0/apple-codesign-0.29.0-aarch64-unknown-linux-musl.tar.gz",
+          "verification": "upstream-checksum"
+        }
+      },
+      "repository": "https://github.com/indygreg/apple-platform-rs",
+      "version": "0.29.0"
+    },
+    "xwin": {
+      "binaries": {
+        "amd64": {
+          "provenance_url": "https://api.github.com/repos/Jake-Shadle/xwin/releases/tags/0.6.6",
+          "sha256": "61927597fe0234412e2753550916e1d4f67e0ed85a6eee90879f9bfe3d8fc79f",
+          "url": "https://github.com/Jake-Shadle/xwin/releases/download/0.6.6/xwin-0.6.6-x86_64-unknown-linux-musl.tar.gz",
+          "verification": "upstream-release-digest"
+        },
+        "arm64": {
+          "provenance_url": "https://api.github.com/repos/Jake-Shadle/xwin/releases/tags/0.6.6",
+          "sha256": "6ae628716365ecdbf85263bbe91eb59e7f99a5cd8b4207757ff8476c2edc0cd5",
+          "url": "https://github.com/Jake-Shadle/xwin/releases/download/0.6.6/xwin-0.6.6-aarch64-unknown-linux-musl.tar.gz",
+          "verification": "upstream-release-digest"
+        }
+      },
+      "repository": "https://github.com/Jake-Shadle/xwin",
+      "version": "0.6.6"
+    }
+  },
+  "ubuntu": {
+    "index_digest": "sha256:fe81560990fae86dc4743202b2cb4d3df98d0bcf949173cecef15ce1127ef852",
+    "linux_children": {
+      "amd64": "sha256:78d4744ead1f5b19b04d0df558ab182a5300903900755e515b2ca4d10eb2044d",
+      "arm64": "sha256:19cad59657037cffa0ac9a48107019b768900ff1071140965827513ac866bd5e"
+    },
+    "provenance_url": "https://registry-1.docker.io/v2/library/ubuntu/manifests/sha256:fe81560990fae86dc4743202b2cb4d3df98d0bcf949173cecef15ce1127ef852",
+    "reference": "24.04",
+    "repository": "library/ubuntu"
+  },
+  "windows": {
+    "architecture": "x86",
+    "crt_headers_version": "14.44.35220",
+    "crt_version": "14.44.17.14",
+    "manifest": {
+      "identity_note": "The fixed official URL repeatedly served complete JSON differing from channel-advertised bytes/hash. Pin observed raw bytes; verify package hashes through xwin. No claim of channel checksum agreement.",
+      "observed_bytes": 17954755,
+      "provenance_url": "https://aka.ms/vs/17/release/channel",
+      "sha256": "963760b01f621ed4fa40d1cf97aeb042f7bc6e04e3176c13c38abb19d265f789",
+      "upstream_advertised_bytes": 30443645,
+      "upstream_advertised_sha256": "4cc372d79f02e331c999a926b833a49eb74b30357d30f41ba9cffa1dc0369379",
+      "url": "https://download.visualstudio.microsoft.com/download/pr/6bd63d7f-1818-4e03-a552-9feb11496c19/4cc372d79f02e331c999a926b833a49eb74b30357d30f41ba9cffa1dc0369379/VisualStudio.vsman",
+      "verification": "repeated-download-and-hash"
+    },
+    "sdk_package_version": "10.0.22621.7",
+    "sdk_version": "10.0.22621",
+    "variant": "desktop"
+  }
+}
