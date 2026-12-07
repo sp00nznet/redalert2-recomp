@@ -343,7 +343,49 @@ static int menus_use_windows_cursor(void) {
 
 /* Without a recording, the same checksum lines at the same rate, from the
  * pump; and --dump-frames writes those frames as BMPs. */
+/* The recomp's version on the main menu: in the strip along its bottom left
+ * (control 1685), where the game shows a button's description while the
+ * mouse is on it and nothing otherwise; the game's own version is at the
+ * bottom right (1821). The game sets a strip's text with its message 0x4B2
+ * (lParam a wide string); ours goes in whenever it would be empty. With it
+ * pcrecomp's, the runtime under the game (CMakeLists.txt: git's names). */
+#ifndef RA2_RECOMP_VERSION
+#define RA2_RECOMP_VERSION "unknown"
+#endif
+#ifdef PCRECOMP_VERSION
+#define VERSION_LINE "Recomp " RA2_RECOMP_VERSION "  /  pcrecomp " PCRECOMP_VERSION
+#else
+#define VERSION_LINE "Recomp " RA2_RECOMP_VERSION
+#endif
+#define STRIP_SET_TEXT 0x4B2u
+static void (*g_prev_proc_hook)(uint32_t, uint32_t, uint32_t, uint32_t);
+static uint32_t g_ver_strip, g_ver_text;
+static int g_ver_want;
+static int is_main_menu_strip(uint32_t h) {
+    uint32_t p = hle_window_parent(h);
+    return p && hle_dialog_item(p, 1685) == h && hle_dialog_item(p, 1821) && hle_dialog_item(p, 1667)
+           && hle_dialog_item(p, 1006);
+}
+static void version_watch(uint32_t h, uint32_t m, uint32_t w, uint32_t l) {
+    if (g_prev_proc_hook) g_prev_proc_hook(h, m, w, l);
+    if (m < 0x400u || m > 0x500u || !is_main_menu_strip(h)) return;
+    if (h != g_ver_strip) g_ver_strip = h, g_ver_want = 1;     /* a new main menu */
+    if (m == STRIP_SET_TEXT) g_ver_want = !l || (l != g_ver_text && !MEM16(l));
+}
+static void version_show(void) {
+    if (!g_ver_want || !g_ver_strip || !hle_is_window(g_ver_strip)) return;
+    g_ver_want = 0;
+    if (!g_ver_text) {
+        static const char v[] = VERSION_LINE;
+        uint16_t *t = hle_alloc((uint32_t)(sizeof v * 2));
+        for (size_t i = 0; i < sizeof v; i++) t[i] = (uint8_t)v[i];
+        g_ver_text = hle_va(t);
+    }
+    hle_send(g_ver_strip, STRIP_SET_TEXT, 0, g_ver_text);
+}
+
 static void frame_pump(void) {
+    version_show();
     static int watching;
     if (!watching && SDL_WasInit(SDL_INIT_EVENTS)) { SDL_AddEventWatch(quit_watch, NULL); watching = 1; }
     static uint32_t next;
@@ -592,6 +634,7 @@ int main(int argc, char **argv) {
         pthread_detach(t);
     }
     script_start();
+    g_prev_proc_hook = hle_proc_hook, hle_proc_hook = version_watch;
     if (g_watchdog_s) {
         pthread_t t;
         pthread_create(&t, NULL, watchdog, NULL);
