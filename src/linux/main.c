@@ -29,6 +29,7 @@
 #include <SDL2/SDL.h>
 
 #include "win32hle.h"
+#include "ddraw_int.h"
 #include "pe_loader.h"
 #include "host.h"
 #include "recomp_target.h"
@@ -341,14 +342,114 @@ static int menus_use_windows_cursor(void) {
     return !game_draws_cursor;
 }
 
+
 /* Red Alert 2 keeps its battle's resolution in the menus (Yuri's Revenge
  * switches to 800x600 for them), so on a big screen the 800x600 menu sat
- * small in the middle of a black screen. Outside a battle (no game frames,
- * and the menus' Windows cursor up) the window shows just that 800x600,
- * filled (pcrecomp's hle_screen_crop_hook: the mouse maps as ever). */
+ * small in the middle of a black screen. While the menus' Windows cursor is
+ * up and all outside the middle 800x600 is black, the window shows just that
+ * 800x600, filled (pcrecomp's hle_screen_crop_hook: the mouse maps as ever).
+ * The picture says when, not the game's frame count, which stays where the
+ * last battle left it: the score screen and the movies after a mission are
+ * the same 800x600 in the middle. A battle's picture, and its pause menu's
+ * larger art, reach past it. */
 #ifdef RA2_TARGET_GAME
+/* Only while all outside that 800x600 is black: the loading screen puts its
+ * copyright lines in the screen's corner and "Loading..." at its top, which
+ * the crop cut off. Looked at once a frame: the game shows that screen in one
+ * frame and then loads for seconds without another. */
+static int outside_black(int w, int h) {
+    static unsigned looked_seq = ~0u;
+    static int black = 1;
+    const uint8_t *px;
+    const uint32_t *pal;
+    int fw, fh, pitch, bpp;
+    unsigned seq;
+    if (!hle_dd_frame(&px, &fw, &fh, &pitch, &bpp, &pal, &seq) || fw != w || fh != h || (bpp != 16 && bpp != 32))
+        return black = 1;
+    if (seq == looked_seq) return black;
+    looked_seq = seq;
+    int x0 = (w - 800) / 2, y0 = (h - 600) / 2;
+    for (int y = 0; y < h; y++) {
+        const uint8_t *row = px + (size_t)y * pitch;
+        int inside = y >= y0 && y < y0 + 600;
+        for (int x = 0; x < w; x++) {
+            if (inside && x == x0) { x += 799; continue; }
+            if (bpp == 16 ? ((const uint16_t *)row)[x] != 0 : (((const uint32_t *)row)[x] & 0xFFFFFFu) != 0)
+                return black = 0;
+        }
+    }
+    return black = 1;
+}
+/* ...and the loading screen too, its corners brought in: what is outside the
+ * 800x600 (the copyright lines at the screen's bottom right, "Loading..." at
+ * its top left) is shown at the same place in the 800x600, the same way from
+ * its edges, over the picture, as the game shows that screen at 800x600. The
+ * window gets these pixels (DirectDraw's frame hook); the game's own stay. */
+static const uint8_t *(*g_prev_frame_hook)(surf_t *);
+static const uint8_t *fold_corners(surf_t *s) {
+    const uint8_t *src = g_prev_frame_hook ? g_prev_frame_hook(s) : NULL;
+    const uint8_t *own = src ? src : NULL;
+    if (!src) src = s->px;
+    int w = s->w, h = s->h, pitch = s->pitch, bpp = s->bpp;
+    if (w <= 800 || h <= 600 || (bpp != 16 && bpp != 32) || !menus_use_windows_cursor())
+        return own;
+    static uint8_t *buf;
+    static size_t cap;
+    static const uint8_t *made_from;
+    static uint32_t made_gen;
+    static int folded;
+    if (src == made_from && s->gen == made_gen) return folded ? buf : own;
+    made_from = src, made_gen = s->gen, folded = 0;
+    int x0 = (w - 800) / 2, y0 = (h - 600) / 2, n = bpp / 8;
+    #define PX(p, x, y) ((p) + (size_t)(y) * pitch + (size_t)(x) * n)
+    #define LIT(p) (n == 2 ? *(const uint16_t *)(p) != 0 : (*(const uint32_t *)(p) & 0xFFFFFFu) != 0)
+    /* a few lines of text, not a battle's picture or a menu's art */
+    int lit = 0;
+    for (int y = 0; y < h && lit <= 20000; y++)
+        for (int x = 0; x < w; x++) {
+            if (y >= y0 && y < y0 + 600 && x == x0) { x += 799; continue; }
+            lit += LIT(PX(src, x, y));
+        }
+    if (!lit || lit > 20000) return own;
+    folded = 1;
+    size_t need = (size_t)pitch * h;
+    if (need > cap) { free(buf); buf = malloc(need); cap = buf ? need : 0; }
+    if (!buf) { folded = 0; return own; }
+    memset(buf, 0, need);
+    for (int y = y0; y < y0 + 600; y++) memcpy(PX(buf, x0, y), PX(src, x0, y), (size_t)800 * n);
+    /* Each corner's text moves as one block (a line can start inside the
+     * 800x600's columns and end past them): the block of the screen's
+     * quarter it is in, by as much as the screen's edge is from the 800x600's. */
+    int bx0[4], by0[4], bx1[4], by1[4], dx[4], dy[4];
+    for (int q = 0; q < 4; q++) bx0[q] = by0[q] = 1 << 30, bx1[q] = by1[q] = -1;
+    for (int y = 0; y < h; y++)
+        for (int x = 0; x < w; x++) {
+            if (y >= y0 && y < y0 + 600 && x == x0) { x += 799; continue; }
+            if (!LIT(PX(src, x, y))) continue;
+            int q = (x >= w / 2) | (y >= h / 2) << 1;
+            if (x < bx0[q]) bx0[q] = x;
+            if (x > bx1[q]) bx1[q] = x;
+            if (y < by0[q]) by0[q] = y;
+            if (y > by1[q]) by1[q] = y;
+        }
+    for (int q = 0; q < 4; q++) {
+        dx[q] = q & 1 ? (bx1[q] >= x0 + 800 ? -(w - x0 - 800) : 0) : (bx0[q] < x0 ? x0 : 0);
+        dy[q] = q & 2 ? (by1[q] >= y0 + 600 ? -(h - y0 - 600) : 0) : (by0[q] < y0 ? y0 : 0);
+    }
+    for (int y = 0; y < h; y++)
+        for (int x = 0; x < w; x++) {
+            if (y >= y0 && y < y0 + 600 && x == x0) { x += 799; continue; }
+            const uint8_t *p = PX(src, x, y);
+            if (!LIT(p)) continue;
+            int q = (x >= w / 2) | (y >= h / 2) << 1, tx = x + dx[q], ty = y + dy[q];
+            if (tx >= 0 && tx < w && ty >= 0 && ty < h) memcpy(PX(buf, tx, ty), p, (size_t)n);
+        }
+    #undef PX
+    #undef LIT
+    return buf;
+}
 static int menu_crop(int w, int h, int *x, int *y, int *cw, int *ch) {
-    if (w <= 800 || h <= 600 || MEM32(RA2_GAME_FRAME_VA) || !menus_use_windows_cursor()) return 0;
+    if (w <= 800 || h <= 600 || !menus_use_windows_cursor() || !outside_black(w, h)) return 0;
     *x = (w - 800) / 2, *y = (h - 600) / 2, *cw = 800, *ch = 600;
     return 1;
 }
@@ -585,6 +686,7 @@ int main(int argc, char **argv) {
         hle_screen_cursor_hook = menus_use_windows_cursor;
 #ifdef RA2_TARGET_GAME
         hle_screen_crop_hook = menu_crop;
+        if (!g_headless || getenv("RA2_FOLD_TEST")) g_prev_frame_hook = hle_dd_frame_hook, hle_dd_frame_hook = fold_corners;
 #endif
         if (hle_screen_open(RA2_TITLE, full, g_headless) != 0) return 1;
         mods_start(game_full, g_mod, g_saved_mod, argc, argv, settings_save_mod);
