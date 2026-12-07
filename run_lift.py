@@ -646,6 +646,51 @@ def battle_info_patches(target, code, cs):
     }
 
 
+# Saves that never finish loading (src/runtime/aircraft_tracker.c). The
+# aircraft tracker, 400 lists of aircraft by region of the map, keeps dead
+# aircraft: its Remove looks only in the region the aircraft is in now (a bug
+# in the original games, Ares's "Aircraft Partitioner Crash"). A save writes
+# them, and on loading the pointer-fixing pass (SwizzleManagerClass) finds no
+# object saved at that address, and divides by zero to crash on purpose; in
+# the lift that divide gives 0 and the pass loops forever.
+#   remove: Remove's first instruction (sub esp, 8; the aircraft at [esp+0xC])
+#   save:   the `mov ecx, <tracker>` before the tracker's Save call
+#   loaded: the pointer-fixing call at the end of a load, once every pointer
+#           points at the loaded objects
+#   miss:   the deliberate divide by zero's first instruction, in the walk
+#           that pairs each saved pointer (edi: old value, field to fix; ebp:
+#           how many are left) with what it now is
+#   walk:   the `dec ebx` of that walk's inner loop, which steps through the
+#           saved objects (ecx; ebx: how many are left) while the pointer is
+#           larger: one larger than every saved object ran off the table's end
+AIRCRAFT_TRACKER = {
+    'gamemd': dict(tracker=0x00887888, aircraft=0x00A8E390, remove=0x004135D0, save=0x0067E33F,
+                   loaded=0x0067E680, miss=0x006CF3CF, next=0x006CF3E5, walk=0x006CF3C6),
+    'game': dict(tracker=0x00839EA0, aircraft=0x00A40398, remove=0x00413310, save=0x0065678B,
+                 loaded=0x00656AD0, miss=0x0069FCAF, next=0x0069FCC5, walk=0x0069FCA6),
+}
+
+
+def aircraft_tracker_patches(target):
+    t = AIRCRAFT_TRACKER[target]
+    clean = ('{ extern void ra2_tracker_clean(uint32_t, uint32_t, const char *); '
+             'ra2_tracker_clean(0x%08Xu, 0x%08Xu, "%%s"); } '
+             '/* aircraft tracker: only live aircraft (run_lift.py AIRCRAFT_TRACKER) */') % (t['tracker'], t['aircraft'])
+    miss = ('{ extern void ra2_swizzle_miss(uint32_t, uint32_t); ra2_swizzle_miss(eax, MEM32(edi + 4)); } '
+            'MEM32(MEM32(edi + 4)) = 0; edi += 8; ebp -= 1; goto L_%08X;') % t['next']
+    return {
+        t['remove']: (
+            '{ extern void ra2_tracker_forget(uint32_t, uint32_t); ra2_tracker_forget(ecx, MEM32(esp + 0xC)); } '
+            '/* aircraft tracker: Remove from every region (run_lift.py AIRCRAFT_TRACKER) */'),
+        t['save']: clean % 'before a save',
+        t['loaded']: clean % 'after a load',
+        t['miss']: '@replace:{ %s } /* a saved pointer that names nothing: NULL, not the deliberate divide by zero ' \
+                   '(run_lift.py AIRCRAFT_TRACKER) */' % miss,
+        t['walk']: 'if ((int32_t)ebx <= 0) { ecx -= 8; ebx += 1; %s } /* a saved pointer past every saved object ' \
+                   '(run_lift.py AIRCRAFT_TRACKER) */' % miss,
+    }
+
+
 def apply_patches(body, patches):
     """Add each patch's C after the line that lifts its instruction."""
     for va, c in patches.items():
@@ -684,6 +729,7 @@ def targets():
                                                  **grid_keys_patches('gamemd'), **clip_line_patches('gamemd'), **launcher_patches('gamemd'), **bsurface_fast_patches('gamemd'),
                                                  **view_clamp_patches('gamemd'),
                                                  **ui_scale_patches('gamemd'),
+                                                 **aircraft_tracker_patches('gamemd'),
                                                  **battle_info_patches('gamemd', code, cs)}),
         'game': dict(exe=os.path.join(_HERE, 'game', 'game.exe'),
                      catalog=os.path.join(_HERE, 'work', 'game', 'functions.json'),
@@ -702,6 +748,7 @@ def targets():
                                                **grid_keys_patches('game'), **clip_line_patches('game'), **launcher_patches('game'), **bsurface_fast_patches('game'),
                                                **view_clamp_patches('game'),
                                                **ui_scale_patches('game'),
+                                               **aircraft_tracker_patches('game'),
                                                **battle_info_patches('game', code, cs)}),
     }
 
