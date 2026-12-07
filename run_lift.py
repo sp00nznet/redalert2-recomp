@@ -706,6 +706,50 @@ def battle_menu_patches(target):
     }
 
 
+# The battle's own bottom strip has the same gap. With its buttons put away
+# the bar is LSPACER drawn once from the left edge, then the end cap moved to
+# the right; past 1024 wide black lay between them. The same copies, right to
+# left up to the cap. The patch goes after the call that draws the first
+# (ecx the surface, edi as the game has it); the bar object is [esp+0x10],
+# its "buttons out" flag at flag_off, the point [esp+0x14] and the clip
+# rectangle [esp+0x2C], cut to the first copy's width ([esp+0x34]): the copies
+# get the surface's ([esp+0x24]). The battle passes 0 where the menus pass 0x400.
+BATTLE_BAR = {
+    'gamemd': dict(draw=0x006D0C5F, flag_off=0x5544, lspacer=0x00B0FA3C, lspacer_rect=0x00B0FC58,
+                   cap_rect=0x00B0FC64, convert=0x0087F6CC, call='BSurface__constructor_004AED70', args=14),
+    'game': dict(draw=0x006A150D, flag_off=0x4F14, lspacer=0x00AC1048, lspacer_rect=0x00AC11FC,
+                 cap_rect=0x00AC1208, convert=0x008323CC, call='BSurface__constructor_0049EEA0', args=13),
+}
+
+
+def battle_bar_patches(target):
+    t = BATTLE_BAR[target]
+    zeros = t['args'] - 9                     # 0s before 1000 (0x3E8)
+    pushes = 'PUSH32(esp, 0); ' * zeros + 'PUSH32(esp, 0x3E8u); PUSH32(esp, 0); PUSH32(esp, 0); PUSH32(esp, 0); '
+    clip = 0x2C + 4 * (zeros + 4)             # after those pushes
+    point = 0x14 + 4 * (zeros + 5)            # after one more
+    return {
+        t['draw']: (
+            'RECOMP_FLAGS_IN(); '
+            'if (MEM32(esp + 0x10) && !MEM8(MEM32(esp + 0x10) + 0x%(fo)Xu) && MEM32(0x%(lr)08Xu) && MEM32(0x%(cr)08Xu) && MEM32(0x%(ls)08Xu)) { '
+            'uint32_t _sa = eax, _sc = ecx, _sd = edx, _p = MEM32(esp + 0x14), _cw = MEM32(esp + 0x34); '
+            'MEM32(esp + 0x34) = MEM32(esp + 0x24); '
+            'int _w = (int16_t)MEM16(MEM32(0x%(ls)08Xu) + 2), _x0 = (int)MEM32(MEM32(0x%(lr)08Xu)), _end = (int)MEM32(MEM32(0x%(cr)08Xu)); '
+            'int _xs[24], _n = 0; '
+            'if (_w > 64) for (int _x = _end - _w; _x > _x0 && _n < 23; _x -= _w - 32) _xs[_n++] = _x; '
+            'if (_n) _xs[_n++] = _x0; '
+            'for (int _i = 0; _i < _n; _i++) { MEM32(esp + 0x14) = (uint32_t)_xs[_i]; '
+            '%(pushes)s'
+            'eax = esp + 0x%(clip)Xu; PUSH32(esp, 0); ecx = esp + 0x%(point)Xu; '
+            'PUSH32(esp, eax); PUSH32(esp, ecx); PUSH32(esp, 0); PUSH32(esp, MEM32(0x%(ls)08Xu)); '
+            'edx = MEM32(0x%(cv)08Xu); ecx = edi; RECOMP_CALL(%(call)s); RECOMP_FLAGS_IN(); } '
+            'MEM32(esp + 0x14) = _p, MEM32(esp + 0x34) = _cw; eax = _sa, ecx = _sc, edx = _sd; } '
+            '/* remaster: the battle bar\'s strip to its end cap (run_lift.py BATTLE_BAR) */'
+        ) % dict(fo=t['flag_off'], lr=t['lspacer_rect'], cr=t['cap_rect'], ls=t['lspacer'], cv=t['convert'],
+                 pushes=pushes, clip=clip, point=point, call=t['call']),
+    }
+
+
 def apply_patches(body, patches):
     """Add each patch's C after the line that lifts its instruction."""
     for va, c in patches.items():
@@ -744,7 +788,7 @@ def targets():
                                                  **grid_keys_patches('gamemd'), **clip_line_patches('gamemd'), **launcher_patches('gamemd'), **bsurface_fast_patches('gamemd'),
                                                  **view_clamp_patches('gamemd'),
                                                  **ui_scale_patches('gamemd'),
-                                                 **battle_menu_patches('gamemd'),
+                                                 **battle_menu_patches('gamemd'), **battle_bar_patches('gamemd'),
                                                  **battle_info_patches('gamemd', code, cs)}),
         'game': dict(exe=os.path.join(_HERE, 'game', 'game.exe'),
                      catalog=os.path.join(_HERE, 'work', 'game', 'functions.json'),
@@ -763,7 +807,7 @@ def targets():
                                                **grid_keys_patches('game'), **clip_line_patches('game'), **launcher_patches('game'), **bsurface_fast_patches('game'),
                                                **view_clamp_patches('game'),
                                                **ui_scale_patches('game'),
-                                               **battle_menu_patches('game'),
+                                               **battle_menu_patches('game'), **battle_bar_patches('game'),
                                                **battle_info_patches('game', code, cs)}),
     }
 
