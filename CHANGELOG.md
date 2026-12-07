@@ -5,6 +5,12 @@ versions follow [SemVer](https://semver.org/).
 
 ## [Unreleased]
 
+### Changed
+- Red Alert 2 on macOS and Linux: its menus fill the window on a screen
+  larger than 800x600. The game keeps its battle's resolution in the menus
+  (Yuri's Revenge switches to 800x600), so its 800x600 menu sat small in the
+  middle of a black screen. Needs pcrecomp's `hle_screen_crop_hook`.
+
 ## [0.1.4] - 2026-11-21
 
 ### Added
