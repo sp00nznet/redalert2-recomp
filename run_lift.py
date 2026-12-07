@@ -646,6 +646,19 @@ def battle_info_patches(target, code, cs):
     }
 
 
+# The sort a load's old-pointer lookups do (DynamicVectorClass::Find on an
+# unsorted vector): qsort of (old address, object) pairs, run again for every
+# infantry a save holds. ra2_sort_pairs (src/runtime/pointer_sort.c) sorts only
+# what was added since and merges it in.
+POINTER_SORT = {'gamemd': 0x0041C5B0, 'game': 0x0041B9B0}
+
+
+def pointer_sort_patches(target):
+    return {POINTER_SORT[target]: (
+        '@replace:{ extern void ra2_sort_pairs(uint32_t, uint32_t); ra2_sort_pairs(MEM32(esp), MEM32(esp + 4)); } '
+        '/* sort only the new pairs (run_lift.py POINTER_SORT) */')}
+
+
 def apply_patches(body, patches):
     """Add each patch's C after the line that lifts its instruction."""
     for va, c in patches.items():
@@ -683,7 +696,7 @@ def targets():
                                                  **modern_controls_patches('gamemd'), **queue_five_patches('gamemd'),
                                                  **grid_keys_patches('gamemd'), **clip_line_patches('gamemd'), **launcher_patches('gamemd'), **bsurface_fast_patches('gamemd'),
                                                  **view_clamp_patches('gamemd'),
-                                                 **ui_scale_patches('gamemd'),
+                                                 **ui_scale_patches('gamemd'), **pointer_sort_patches('gamemd'),
                                                  **battle_info_patches('gamemd', code, cs)}),
         'game': dict(exe=os.path.join(_HERE, 'game', 'game.exe'),
                      catalog=os.path.join(_HERE, 'work', 'game', 'functions.json'),
@@ -701,7 +714,7 @@ def targets():
                                                **modern_controls_patches('game'), **queue_five_patches('game'),
                                                **grid_keys_patches('game'), **clip_line_patches('game'), **launcher_patches('game'), **bsurface_fast_patches('game'),
                                                **view_clamp_patches('game'),
-                                               **ui_scale_patches('game'),
+                                               **ui_scale_patches('game'), **pointer_sort_patches('game'),
                                                **battle_info_patches('game', code, cs)}),
     }
 
