@@ -347,7 +347,8 @@ static int menus_use_windows_cursor(void) {
  * (control 1685), where the game shows a button's description while the
  * mouse is on it and nothing otherwise; the game's own version is at the
  * bottom right (1821). The game sets a strip's text with its message 0x4B2
- * (lParam a wide string); ours goes in whenever it would be empty. With it
+ * (lParam a wide string); ours goes in whenever it would be empty
+ * (pcrecomp's hle_proc_filter swaps the empty text for it). With it
  * pcrecomp's, the runtime under the game (CMakeLists.txt: git's names). */
 #ifndef RA2_RECOMP_VERSION
 #define RA2_RECOMP_VERSION "unknown"
@@ -366,22 +367,32 @@ static int is_main_menu_strip(uint32_t h) {
     return p && hle_dialog_item(p, 1685) == h && hle_dialog_item(p, 1821) && hle_dialog_item(p, 1667)
            && hle_dialog_item(p, 1006);
 }
-static void version_watch(uint32_t h, uint32_t m, uint32_t w, uint32_t l) {
-    if (g_prev_proc_hook) g_prev_proc_hook(h, m, w, l);
-    if (m < 0x400u || m > 0x500u || !is_main_menu_strip(h)) return;
-    if (h != g_ver_strip) g_ver_strip = h, g_ver_want = 1;     /* a new main menu */
-    if (m == STRIP_SET_TEXT) g_ver_want = !l || (l != g_ver_text && !MEM16(l));
-}
-static void version_show(void) {
-    if (!g_ver_want || !g_ver_strip || !hle_is_window(g_ver_strip)) return;
-    g_ver_want = 0;
+static uint32_t version_text(void) {
     if (!g_ver_text) {
         static const char v[] = VERSION_LINE;
         uint16_t *t = hle_alloc((uint32_t)(sizeof v * 2));
         for (size_t i = 0; i < sizeof v; i++) t[i] = (uint8_t)v[i];
         g_ver_text = hle_va(t);
     }
-    hle_send(g_ver_strip, STRIP_SET_TEXT, 0, g_ver_text);
+    return g_ver_text;
+}
+/* A new main menu: its strip starts empty, with no message to say so; the
+ * frame pump fills it in once (version_show). */
+static void version_watch(uint32_t h, uint32_t m, uint32_t w, uint32_t l) {
+    if (g_prev_proc_hook) g_prev_proc_hook(h, m, w, l);
+    if (m >= 0x400u && m <= 0x500u && h != g_ver_strip && is_main_menu_strip(h)) g_ver_strip = h, g_ver_want = 1;
+}
+/* The game empties the strip whenever the mouse is on no button, on every
+ * move: the strip gets the version line instead, so it stays put. */
+static uint32_t version_filter(uint32_t h, uint32_t m, uint32_t w, uint32_t l) {
+    (void)w;
+    if (m == STRIP_SET_TEXT && (!l || !MEM16(l)) && is_main_menu_strip(h)) return version_text();
+    return l;
+}
+static void version_show(void) {
+    if (!g_ver_want || !g_ver_strip || !hle_is_window(g_ver_strip)) return;
+    g_ver_want = 0;
+    hle_send(g_ver_strip, STRIP_SET_TEXT, 0, version_text());
 }
 
 static void frame_pump(void) {
@@ -635,6 +646,7 @@ int main(int argc, char **argv) {
     }
     script_start();
     g_prev_proc_hook = hle_proc_hook, hle_proc_hook = version_watch;
+    hle_proc_filter = version_filter;
     if (g_watchdog_s) {
         pthread_t t;
         pthread_create(&t, NULL, watchdog, NULL);
