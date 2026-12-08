@@ -63,6 +63,23 @@ if(CMAKE_SYSTEM_NAME STREQUAL "Linux" OR APPLE)
   add_executable(ra2 src/linux/main.c src/linux/blowfish.c src/linux/script.c src/linux/mods.c src/linux/menu.c src/runtime/hdvox.c src/runtime/queuefive.c src/runtime/gridkeys.c src/runtime/bsurface.c ${HLE_SOURCES} ${GEN_SOURCES})
   target_include_directories(ra2 PRIVATE src/linux src/runtime ${GEN_DIR} ${HLE} ${PCRECOMP}/runtime/recomp32)
   target_compile_definitions(ra2 PRIVATE RECOMP_RETADDR=0u RECOMP_LOCAL_REGS)
+  # The recomp's version, shown on the main menu: git's name for this commit
+  # (the last tag, and how far past it), or -DRA2_RECOMP_VERSION=... without git.
+  if(NOT RA2_RECOMP_VERSION)
+    execute_process(COMMAND git describe --tags --always WORKING_DIRECTORY ${CMAKE_SOURCE_DIR}
+                    OUTPUT_VARIABLE RA2_RECOMP_VERSION OUTPUT_STRIP_TRAILING_WHITESPACE ERROR_QUIET)
+  endif()
+  if(RA2_RECOMP_VERSION)
+    target_compile_definitions(ra2 PRIVATE RA2_RECOMP_VERSION="${RA2_RECOMP_VERSION}")
+  endif()
+  # ...and pcrecomp's, the runtime under it (no tags yet: the commit)
+  if(NOT PCRECOMP_VERSION)
+    execute_process(COMMAND git describe --tags --always WORKING_DIRECTORY ${PCRECOMP}
+                    OUTPUT_VARIABLE PCRECOMP_VERSION OUTPUT_STRIP_TRAILING_WHITESPACE ERROR_QUIET)
+  endif()
+  if(PCRECOMP_VERSION)
+    target_compile_definitions(ra2 PRIVATE PCRECOMP_VERSION="${PCRECOMP_VERSION}")
+  endif()
   # win32hle runs one guest thread at a time (its machine lock), so indirect
   # calls can cache their targets: ~30% of an 8-player skirmish was spent in
   # recomp_lookup on an M1 Max, 35 -> 40-45 fps with these (#65). Turn off for
