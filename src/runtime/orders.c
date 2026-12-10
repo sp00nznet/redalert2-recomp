@@ -10,11 +10,27 @@
  * Game-thread code only: the hooks that call it run in the game's loop. */
 #include <windows.h>
 #include <stdint.h>
+#include <stdarg.h>
 #include <stdio.h>
 #include <string.h>
 
 #include "input.h"
 #include "recomp_target.h"
+
+/* A log line for the click path, also given to a script waiting on the log
+ * (input.c --waitlog), so a test can wait for the game to take one click
+ * before it sends the next: the game polls the buttons, and a click it has
+ * not read is lost. */
+static void olog(const char* fmt, ...) {
+    char b[256];
+    va_list ap;
+    va_start(ap, fmt);
+    _vsnprintf(b, sizeof b - 1, fmt, ap);
+    va_end(ap);
+    b[sizeof b - 1] = 0;
+    fputs(b, stderr);
+    if (input_wants_log()) input_log_line(b);
+}
 
 #define GUEST32(va) (*(volatile uint32_t*)(uintptr_t)(uint32_t)(va))
 
@@ -76,6 +92,7 @@ void ra2_orders_click_cell(uint32_t cell) { g_click_cell = cell; }
 int ra2_orders_right_click(uint32_t action) {
     uint32_t n = GUEST32(RA2_SELECTION_COUNT_VA), items = GUEST32(RA2_SELECTION_ITEMS_VA);
     int x = (int16_t)(g_click_cell & 0xFFFF), y = (int16_t)(g_click_cell >> 16);
+    olog("[orders] right click: action %u, %u selected, shift %d\n", action, n, shift_held());
     if (!n || !items || n > 4096) return 0;
     if (!shift_held()) {
         for (uint32_t i = 0; i < n; i++) {
@@ -85,20 +102,21 @@ int ra2_orders_right_click(uint32_t action) {
         return 0;
     }
     if (action != ACTION_MOVE) return 0;
-    /* Units already on a route, or moving from an order before it, take the
-     * point after the ones they have; otherwise the click is the first point,
-     * the game's own move, and starts new routes. */
-    int all = 1;
-    for (uint32_t i = 0; i < n && all; i++) {
+    /* If any of the units is on a route, or moving from an order before it,
+     * the click is the next point for the group (one that was blocked or has
+     * already stopped must not turn it into a new route for all); otherwise
+     * it is the first point, the game's own move, and starts new routes. */
+    int any = 0;
+    for (uint32_t i = 0; i < n && !any; i++) {
         uint32_t u = GUEST32(items + i * 4);
-        all = route_of(u) || moving(u);
+        any = route_of(u) != NULL || moving(u);
     }
-    if (!all) {
+    if (!any) {
         for (uint32_t i = 0; i < n; i++) {
             route_t* r = route_new(GUEST32(items + i * 4));
             if (r) r->leg = 1, r->wait = ROUTE_WAIT_FRAMES;
         }
-        fprintf(stderr, "[orders] route start at %d,%d: %u units\n", x, y, n);
+        olog("[orders] route start at %d,%d: %u units\n", x, y, n);
         return 0;
     }
     int point = 0;
@@ -110,7 +128,7 @@ int ra2_orders_right_click(uint32_t action) {
         r->cells[r->n++] = g_click_cell;
         if (r->leg + r->n > point) point = r->leg + r->n;
     }
-    fprintf(stderr, "[orders] route point %d at %d,%d: %u units\n", point, x, y, n);
+    olog("[orders] route point %d at %d,%d: %u units\n", point, x, y, n);
     return 1;
 }
 

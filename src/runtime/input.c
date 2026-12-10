@@ -5,6 +5,7 @@
  *   --select DLG:CTRL=N@s  pick item N of a list or combo box in DLG
  *   --waitlog TEXT@s     hold until the game's debug log prints a line with TEXT
  *   --move x,y@s  --click [c][s][a]+x,y@s  --key [c][s][a]+vk@s  --wait VA@s
+ *   --mods [c][s][a]@s   hold these modifiers until the next --mods (--mods 0@s lets go)
  *   --resolution WxH@s   F10's game resolution, for the next battle
  *   --hd-scale N@s       F10's HD vehicles scale (2 or 3), from this thread as from the presenter's
  *   (c, s, a: held down with it: Ctrl, Shift, Alt; Ctrl+click is force-fire)
@@ -203,6 +204,13 @@ int input_arg(int argc, char** argv, int i) {
     } else if (!strcmp(argv[i], "--resolution")) {
         if (sscanf(a, "%dx%d@%lf", &e.x, &e.y, &e.t) != 3) return 0;
         e.kind = 'g';
+    } else if (!strcmp(argv[i], "--mods")) {
+        /* --mods [c][s][a]@s: hold these modifiers until the next --mods (or none: --mods 0@s). */
+        const char* at = strrchr(a, '@');
+        if (!at || sscanf(at + 1, "%lf", &e.t) != 1) return 0;
+        for (const char* m = a; m < at; m++)
+            e.y |= *m == 'c' ? 1 : *m == 's' ? 2 : *m == 'a' ? 4 : 0;
+        e.kind = 'o';
     } else if (!strcmp(argv[i], "--key")) {
         const char* plus = strchr(a, '+');
         if (plus) {
@@ -601,6 +609,16 @@ static DWORD WINAPI script(LPVOID unused) {
             shift += (LONG)(GetTickCount() - w0);
             fprintf(stderr, "[input] %.1fs waited %.1fs for log \"%s\"%s\n", e->t,
                     (GetTickCount() - w0) / 1000.0, e->text, g_saw_log ? "" : " -- never printed");
+            continue;
+        }
+        if (e->kind == 'o') {
+            static const int mvk[] = { VK_CONTROL, VK_SHIFT, VK_MENU };
+            LONG was = InterlockedExchange(&g_mods, e->y);
+            fprintf(stderr, "[input] %.1fs modifiers held: 0x%X\n", e->t, e->y);
+            for (int m = 0; m < 3; m++) {
+                if ((e->y & 1 << m) && !(was & 1 << m)) PostMessageA(h, WM_KEYDOWN, mvk[m], 1);
+                if (!(e->y & 1 << m) && (was & 1 << m)) PostMessageA(h, WM_KEYUP, mvk[m], 0xC0000001);
+            }
             continue;
         }
         if (e->kind == 'w') {

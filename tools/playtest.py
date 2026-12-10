@@ -183,6 +183,13 @@ class Script:
         self.t += 1
         return self
 
+    def mods(self, mods='', after=0):
+        """Hold these modifiers (c, s, a; none lets go) until the next mods() (input.c --mods)."""
+        self.t += after
+        self.args += ['--mods', '%s@%g' % (mods or '0', self.t)]
+        self.t += 1
+        return self
+
     def drag(self, x1, y1, x2, y2, after=0):
         """A band selection from x1, y1 to x2, y2 (game pixels)."""
         self.t += after
@@ -514,8 +521,15 @@ def shiftqueue():
          .waitlog(INGAME).move(236, 240, after=2).key('0x48', after=10)
          .click(236, 213, after=2).key('0x44', after=1)
          .drag(8, 8, 464, 440, after=15))
-    for x, y in [(30, 450), (440, 450), (440, 30)]:
-        s = s.rclick(x, y, mods='s')
+    # Shift held across all three: the game thread can take its time with a
+    # click, and the script's own Shift would be gone by then (--mods). The
+    # next click waits until the game has taken the last (it polls the
+    # buttons, and a click it never read is lost), and the points are far enough
+    # for the first leg to be under way when the next one is added.
+    s = s.mods('s')
+    for x, y in [(60, 420), (420, 420), (420, 60)]:
+        s = s.rclick(x, y).waitlog('[orders] right click')
+    s = s.mods('', after=2)
     s.args += ['--controls', 'modern']
     return s
 
