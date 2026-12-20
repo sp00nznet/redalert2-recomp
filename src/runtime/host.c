@@ -633,8 +633,17 @@ static HRESULT WINAPI hl_EnumDisplayModes(IDirectDraw* dd, DWORD flags, LPDDSURF
                                           LPDDENUMMODESCALLBACK cb) {
     (void)dd, (void)flags;
     if (!cb) return DDERR_INVALIDPARAMS;
-    for (int i = -1; i < NRES; i++) {    /* 640x480, then F10's */
-        int w = i < 0 ? 640 : k_res[i][0], h = i < 0 ? 480 : k_res[i][1];
+    /* the INI's size too (3272x1440: 3440x1440 with the UI scale's wider
+     * sidebar), so the Options screen shows it and a visit keeps it */
+    char ini[MAX_PATH];
+    GetFullPathNameA(RA2_INI_NAME, MAX_PATH, ini, NULL);
+    int iw = GetPrivateProfileIntA("Video", "ScreenWidth", 0, ini), ih = GetPrivateProfileIntA("Video", "ScreenHeight", 0, ini);
+    if (!res_plausible(iw, ih) || (iw == 640 && ih == 480)) iw = 0;
+    for (int i = 0; iw && i < NRES; i++)
+        if (k_res[i][0] == iw && k_res[i][1] == ih) iw = 0;
+    for (int i = -2; i < NRES; i++) {    /* the INI's, 640x480, then F10's */
+        if (i == -2 && !iw) continue;
+        int w = i == -2 ? iw : i < 0 ? 640 : k_res[i][0], h = i == -2 ? ih : i < 0 ? 480 : k_res[i][1];
         DDSURFACEDESC m = {0};
         if (want && (want->dwFlags & DDSD_WIDTH) && want->dwWidth != (DWORD)w) continue;
         if (want && (want->dwFlags & DDSD_HEIGHT) && want->dwHeight != (DWORD)h) continue;
@@ -649,7 +658,7 @@ static HRESULT WINAPI hl_EnumDisplayModes(IDirectDraw* dd, DWORD flags, LPDDSURF
         m.ddpfPixelFormat.dwBBitMask = 0x001F;
         if (cb(&m, ctx) == DDENUMRET_CANCEL) break;
     }
-    fprintf(stderr, "[headless] EnumDisplayModes: the virtual display's %d modes at 16 bits\n", NRES + 1);
+    fprintf(stderr, "[headless] EnumDisplayModes: the virtual display's %d modes at 16 bits\n", NRES + 1 + !!iw);
     return DD_OK;
 }
 
@@ -1750,6 +1759,18 @@ int main(int argc, char** argv) {
     }
     /* The game opens its MIX files relative to its working directory. */
     if (!SetCurrentDirectoryA(game_full)) { fprintf(stderr, "cannot enter %s\n", game_full); return 1; }
+    if (!g_headless) {
+        /* The Options screen lists only up to 1024x768 without [Video]
+         * AllowHiResModes, so a visit there set 1024x768 (Red Alert 2 applies
+         * it at once). As on Linux and macOS (menu.c): added when it isn't
+         * there; a player's own "no" stays. */
+        char ini[MAX_PATH], v[8];
+        GetFullPathNameA(RA2_INI_NAME, MAX_PATH, ini, NULL);
+        if (!GetPrivateProfileStringA("Video", "AllowHiResModes", "", v, sizeof v, ini)) {
+            WritePrivateProfileStringA("Video", "AllowHiResModes", "yes", ini);
+            fprintf(stderr, "[host] %s: [Video] AllowHiResModes=yes\n", RA2_INI_NAME);
+        }
+    }
     if (g_watchdog_s) CloseHandle(CreateThread(NULL, 0, watchdog, NULL, 0, NULL));
     if (getenv("RA2_PROFILE")) CloseHandle(CreateThread(NULL, 0, profiler, NULL, 0, NULL));
     if (g_record) CloseHandle(CreateThread(NULL, 0, recorder, NULL, 0, NULL));

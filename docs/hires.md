@@ -57,8 +57,10 @@ display's own size (its logical size on a Retina Mac). On Windows the host
 answers DirectDraw's `EnumDisplayModes` itself with 640x480 and the sizes
 above, at 16 bits (`host.c`, `hl_EnumDisplayModes`): Windows 10 and 11 list no
 16-bit modes on many displays, the list was empty, and picking from it faulted
-in the game (its mode table indexed with the combo box's -1). The key is left
-to you there, and F10 is the way past 1024x768.
+in the game (its mode table indexed with the combo box's -1). The INI's own size
+is listed too (3272x1440 for 3440x1440 with the 2x UI scale's sidebar), and the
+host adds `AllowHiResModes=yes` there as well (a `no` stays): without it Red
+Alert 2's Options screen offered only up to 1024x768 and a visit there set it.
 
 Yuri's Revenge only saves the size picked there, for the next battle. Red
 Alert 2 changes to it at once: a box asks to confirm, the menus come back at
