@@ -255,6 +255,14 @@ def case(name, script, seconds=60, **expect):
 
 
 case('menu-idle', S(), 40, dialogs=[MAIN])
+# [present] cursor / --cursor (macOS, Linux): system puts the desktop's own
+# pointer in the menus, game (the default) keeps the game's arrow. Headless
+# shows no cursor at all, so the cases check the setting is taken. The
+# Windows host keeps the game's arrow and has no --cursor.
+if NATIVE:
+    CURSOR_LINE = "[host] cursor: the desktop's own pointer in the menus"
+    case('cursor-system', S().args_add('--cursor', 'system'), 40, dialogs=[MAIN], log={CURSOR_LINE: 1})
+    case('cursor-game', S().args_add('--cursor', 'game'), 40, dialogs=[MAIN], nolog=[CURSOR_LINE])
 
 # Every main-menu button, and the way back from each screen it opens. Exit
 # Game asks first (dialog 0x120, OK/Cancel), so an exit is two presses; a

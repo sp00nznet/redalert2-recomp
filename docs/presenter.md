@@ -45,10 +45,17 @@ fullscreen=0
 hdvoxels=1
 controls=classic
 cursorlock=auto
+cursor=game
 window=100,100,1600,900
 ```
 
 A `--scale` or `--fullscreen` on the command line wins over the file.
+
+- **Cursor** (macOS and Linux). In the menus the game shows its own arrow,
+  from its resources: a copy of Windows 95's, as on a Windows PC today.
+  `cursor=system` shows the desktop's own pointer there instead. `game` is
+  the default; `--cursor game|system` sets it for one run. In a battle the
+  game draws its cursors itself either way.
 
 - **Bars.** The 800x600 menus in a 16:9 window or screen leave bars at the
   sides. `blur` (the default) fills them with a soft, darkened copy of the

@@ -5,6 +5,11 @@ versions follow [SemVer](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+- macOS and Linux: `[present] cursor=system` (or `--cursor system` for one run) shows the
+  desktop's own pointer in the menus, where the game shows its own arrow, a copy of Windows
+  95's. `cursor=game`, the default, keeps the game's. Needs pcrecomp's `hle_screen_host_cursor`.
+
 ## [0.1.4] - 2026-11-21
 
 ### Added

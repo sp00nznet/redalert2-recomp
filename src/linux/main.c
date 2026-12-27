@@ -39,6 +39,7 @@ extern const uint32_t ra2_entry_va;   /* recomp_dispatch.c */
 
 static int g_debuglog, g_headless, g_fullscreen = -1;   /* -1: as ra2.ini says */
 static const char *g_scale;
+static const char *g_cursor;                   /* --cursor game|system */
 static const char *g_mod;              /* --mod NAME */
 static unsigned g_watchdog_s;
 unsigned ra2_clip_rounds;              /* the line clipper's round cap (run_lift.py clip_line_patches) */
@@ -375,8 +376,8 @@ static void frame_pump(void) {
 }
 
 /* The presenter's settings, in ra2.ini beside this program, as the Windows
- * build keeps them beside ra2.exe: [present] scale, bars, fullscreen; and
- * [mods] active, the mod last played (mods.c). */
+ * build keeps them beside ra2.exe: [present] scale, bars, fullscreen,
+ * cursor; and [mods] active, the mod last played (mods.c). */
 static char g_ini[PATH_MAX];
 static void ini_path(void) {
     if (!hle_exe_path(g_ini, sizeof g_ini - 8)) { g_ini[0] = 0; return; }
@@ -385,6 +386,10 @@ static void ini_path(void) {
 }
 static char g_saved_scale[32] = "sharp", g_saved_mod[128];
 static int g_saved_bars = 1, g_saved_full, g_saved_hd = -1;   /* -1: hdvoxels not in ra2.ini */
+/* [present] cursor: game (the default) shows the menus' arrow from the game's
+ * own resources, a copy of Windows 95's; system, the desktop's own pointer. */
+static int g_saved_cursor_system;
+static int cursor_value(const char *v) { return !strcasecmp(v, "system") ? 1 : !strcasecmp(v, "game") ? 0 : -1; }
 static void settings_load(char *scale, size_t n, int *bars, int *full) {
     FILE *f = g_ini[0] ? fopen(g_ini, "r") : NULL;
     char line[256];
@@ -399,6 +404,7 @@ static void settings_load(char *scale, size_t n, int *bars, int *full) {
         else if (!strcasecmp(line, "scale")) snprintf(scale, n, "%s", eq + 1);
         else if (!strcasecmp(line, "bars")) *bars = strcasecmp(eq + 1, "black") != 0;
         else if (!strcasecmp(line, "fullscreen")) *full = atoi(eq + 1);
+        else if (!strcasecmp(line, "cursor")) g_saved_cursor_system = cursor_value(eq + 1) == 1;
         else if (!strcasecmp(line, "hdvoxels")) {         /* 0 off, 2 or 3 the scale; legacy 1 = 2x */
             int v = atoi(eq + 1);
             g_saved_hd = v == 1 ? 2 : v;
@@ -413,6 +419,7 @@ static void settings_save(const char *scale, int bars, int full) {
     if (!f) return;
     fprintf(f, "[present]\nscale=%s\nbars=%s\nfullscreen=%d\n", scale, bars ? "blur" : "black", full);
     if (ra2_vox_hd_on) fprintf(f, "hdvoxels=%d\n", ra2_vox_hd_show ? ra2_vox_scale() : 0);
+    fprintf(f, "cursor=%s\n", g_saved_cursor_system ? "system" : "game");
     fprintf(f, "[mods]\nactive=%s\n", mods_active());
     fclose(f);
 }
@@ -468,6 +475,7 @@ int main(int argc, char **argv) {
         else if (!strcmp(argv[i], "--headless")) g_headless = 1;
         else if (!strcmp(argv[i], "--fullscreen")) g_fullscreen = 1;
         else if (!strcmp(argv[i], "--scale") && i + 1 < argc) g_scale = argv[++i];
+        else if (!strcmp(argv[i], "--cursor") && i + 1 < argc) g_cursor = argv[++i];
         else if (!strcmp(argv[i], "--debuglog")) g_debuglog = 1;
         else if (!strcmp(argv[i], "--mute")) hle_dsound_set_master(0.0f);
         else if (!strcmp(argv[i], "--game") && i + 1 < argc) game = argv[++i];
@@ -498,7 +506,7 @@ int main(int argc, char **argv) {
             g_dump_dir = dir;                /* the run chdirs into the game folder */
         }
         else {
-            printf("usage: ra2 [--run] [--headless | --fullscreen] [--scale sharp|smooth|crt|nearest|integer] [--game DIR] [--mod NAME|none] [--debuglog] [--mute] [--watchdog S] [--trace] [--dump-frames DIR] [--record out.mp4] [--frames N] [--hd-voxels] [--hd-scale 2|3] [--hd-voxels-dump DIR]\n"
+            printf("usage: ra2 [--run] [--headless | --fullscreen] [--scale sharp|smooth|crt|nearest|integer] [--cursor game|system] [--game DIR] [--mod NAME|none] [--debuglog] [--mute] [--watchdog S] [--trace] [--dump-frames DIR] [--record out.mp4] [--frames N] [--hd-voxels] [--hd-scale 2|3] [--hd-voxels-dump DIR]\n"
                    "           [--press DLG:CTRL@s] [--select DLG:CTRL=N@s] [--waitlog TEXT@s] [--move|--click x,y@s]\n"
                    "           [--key [c][s][a]+vk@s] [--wait VA@s] [--drag x1,y1,x2,y2@s]\n");
             return !strcmp(argv[i], "--help") || !strcmp(argv[i], "-h") ? 0 : 1;
@@ -568,6 +576,13 @@ int main(int argc, char **argv) {
         if (g_fullscreen >= 0) full = g_fullscreen;
         if (!hle_screen_scale(scale)) fprintf(stderr, "[host] no scaling \"%s\": sharp, smooth, crt, nearest or integer\n", scale);
         hle_screen_bars(bars);
+        {   /* --cursor for this run only, as --scale: ra2.ini keeps its own */
+            int system = g_saved_cursor_system, v = g_cursor ? cursor_value(g_cursor) : -1;
+            if (g_cursor && v < 0) fprintf(stderr, "[host] no cursor \"%s\": game or system\n", g_cursor);
+            if (v >= 0) system = v;
+            hle_screen_host_cursor(system);
+            if (system) fprintf(stderr, "[host] cursor: the desktop's own pointer in the menus\n");
+        }
         hle_screen_settings_hook = settings_save;
         hle_screen_cursor_hook = menus_use_windows_cursor;
         if (hle_screen_open(RA2_TITLE, full, g_headless) != 0) return 1;
